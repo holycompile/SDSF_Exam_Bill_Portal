@@ -4,4 +4,4 @@ admin_bp = Blueprint('admin', __name__)
 
 @admin_bp.route('/login')
 def admin_login():
-    return render_template('templates/login.html')
+    return render_template('login.html')
