@@ -1,1 +1,21 @@
-FLASK_BACKEND_DEVELOPER.pdf
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python / Flask
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Local docs
+/FLASK_BACKEND_DEVELOPER_GUIDE.pdf
+handbook.html
+PDF_MAKING_RULES.md
