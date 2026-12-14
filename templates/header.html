@@ -1,12 +1,32 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Header</title>
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-</head>
-<body>
-    
-</body>
-</html>
+<header class="bg-white border-b border-slate-200 shadow-xs">
+    <div class="w-full px-4 sm:px-6 py-3">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+            <!-- Left: SDSF Logo & Title -->
+            <div class="flex items-center gap-3 sm:gap-4">
+                <img
+                    src="{{ url_for('static', filename='photo/departmentlogo_transparent.png') }}"
+                    alt="SDSF Logo"
+                    class="h-12 sm:h-14 w-auto object-contain"
+                >
+                <div class="border-l border-slate-200 pl-3 sm:pl-4">
+                    <p class="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                        Devi Ahilya Vishwavidyalaya, Indore
+                    </p>
+                    <h1 class="text-base sm:text-xl font-bold text-slate-900 tracking-tight">
+                        School of Data Science and Forecasting ( Exam Bill Portal )
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Right: Portal Badge & DAVV Logo -->
+            <div class="flex items-center gap-3 sm:gap-4">
+                
+                <img
+                    src="{{ url_for('static', filename='photo/davvLogo.png') }}"
+                    alt="DAVV Logo"
+                    class="h-12 sm:h-14 w-auto object-contain"
+                >
+            </div>
+        </div>
+    </div>
+</header>
