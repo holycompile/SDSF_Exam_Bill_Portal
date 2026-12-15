@@ -18,8 +18,16 @@
                     </h1>
                 </div>
 
+                {% if 'admin_id' in session %}
+
+                <a href="{{ url_for('admin.admin_logout')}}">Logout</a>
+
+                {% else %}
+
                 <a href="{{ url_for('admin.admin_login')}}">Admin Login</a>
                 <a href="{{ url_for('faculty.faculty_login') }}">Faculty Login</a>
+
+                {% endif %}
             </div>
 
             <!-- Right: Portal Badge & DAVV Logo -->

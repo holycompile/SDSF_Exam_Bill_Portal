@@ -34,15 +34,22 @@ def admin_login():
         if validate_admin_result:  # which means something has come up 
             session['admin_id']= validate_admin_result['id']
             session['admin_username'] = validate_admin_result['username']
-            session['admin_password'] = validate_admin_result['password']
             flash("Login Successfull!!")
-            return redirect (url_for('admin.admin_dashboard', username=username))
+            return redirect (url_for('admin.admin_dashboard'))
         else:
            return render_template('login.html', error_message="Invalid Username / Password")
             
     return render_template('login.html',login_message=login_message)
 
 
-@admin_bp.route('/dashboard', methods=["GET"])
+@admin_bp.route('/dashboard')
+@login_required
 def admin_dashboard():
-    return render_template('admin_dashboard.html')
+    admin_username=session.get('admin_username')
+    return render_template('admin_dashboard.html', admin_username=admin_username, message="show admin header")
+
+
+@admin_bp.route('/logout')
+def admin_logout():
+    session.clear()
+    return redirect(url_for('admin.admin_login'))
