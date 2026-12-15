@@ -1,9 +1,19 @@
+import os 
 from flask import Flask
 from flask import render_template
 from routes.admin import admin_bp
 from routes.faculty import faculty_bp
+from dotenv import load_dotenv
 
+load_dotenv() # Reads SECRET_KEY from .env
+
+# app definaition 
 app = Flask(__name__)
+
+#SECRET KEY UPDATE 
+# PLACE HERE: right after Flask(__name__), before register_blueprint phase
+app.secret_key = os.getenv("SECRET_KEY", "sdsf-exam-cell-dev-secret-key-2026")
+
 
 # registering all the blueprints 
 app.register_blueprint(admin_bp, url_prefix='/admin')

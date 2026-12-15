@@ -1,15 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login</title>
-</head>
-<body>
-    {% include 'header.html' %}
+{% extends 'master_frame.html' %}
+
+{% block body %}
      {% if login_message=='admin_login'  %}
                 <span>This is the Admin Login Page </span>
-                <form action="{{ url_for(admin.admin_login) }}" method ="POST" >
+                <form action="{{ url_for('admin.admin_login') }}" method ="POST" >
                     <label for="username">Enter your username: </label>
                     <input type="text" id="username" name="username">
                     <label for="password">Enter Your Password: </label>
@@ -22,6 +16,5 @@
      {% elif error_message %}
                 <span>error_message</span>
      {% endif  %}
-    {% include 'footer.html' %}
-</body>
-</html>
+
+{% endblock %}

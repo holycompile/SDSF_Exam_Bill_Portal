@@ -7,7 +7,7 @@ def validate_admin(username, password):
     try: 
         with conn.cursor() as cursor:
             sql = """
-            SELECT username,password FROM ADMIN WHERE username=%s AND password=%s;
+            SELECT id,username,password FROM ADMIN WHERE username=%s AND password=%s;
             """
             cursor.execute(sql,(username,password))
             return cursor.fetchone()  # this will return a single Dictionary 

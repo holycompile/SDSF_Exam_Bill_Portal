@@ -1,16 +1,31 @@
 from flask import Blueprint, render_template, request
+from functools import wraps
 from databases.queries import validate_admin
-
-from flask import flash, redirect, session,flash
+from flask import flash, redirect, session,flash,url_for
 
 
 admin_bp = Blueprint('admin', __name__)
+
+
+# ==========================================================
+# 1. ROUTE GUARD DECORATOR
+# ==========================================================
+def login_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if 'admin_id' not in session:
+            flash("Unauthorized access. Please log in first.", "danger")
+            return redirect(url_for('admin.admin_login', next=request.path))
+        return f(*args, **kwargs)
+    return decorated_function
+
+
 
 @admin_bp.route('/login', methods=["POST","GET"])
 def admin_login():
     login_message="admin_login"
     
-    if request.form=='POST':
+    if request.method=='POST':
         username=request.form.get('username')
         password=request.form.get('password')
         
@@ -21,7 +36,13 @@ def admin_login():
             session['admin_username'] = validate_admin_result['username']
             session['admin_password'] = validate_admin_result['password']
             flash("Login Successfull!!")
+            return redirect (url_for('admin.admin_dashboard', username=username))
         else:
-            render_template('login.html', error_message="Invalid Username / Password")
+           return render_template('login.html', error_message="Invalid Username / Password")
             
     return render_template('login.html',login_message=login_message)
+
+
+@admin_bp.route('/dashboard', methods=["GET"])
+def admin_dashboard():
+    return render_template('admin_dashboard.html')
