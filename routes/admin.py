@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, request
 from databases.queries import validate_admin
 
-from flask import flash, redirect, session
+from flask import flash, redirect, session,flash
 
 
 admin_bp = Blueprint('admin', __name__)
@@ -20,5 +20,8 @@ def admin_login():
             session['admin_id']= validate_admin_result['id']
             session['admin_username'] = validate_admin_result['username']
             session['admin_password'] = validate_admin_result['password']
+            flash("Login Successfull!!")
+        else:
+            render_template('login.html', error_message="Invalid Username / Password")
             
     return render_template('login.html',login_message=login_message)

@@ -19,6 +19,8 @@
 
      {% elif login_message == 'faculty_login_message' %}
                 <span>This is the Faculty Login Page </span>
+     {% elif error_message %}
+                <span>error_message</span>
      {% endif  %}
     {% include 'footer.html' %}
 </body>
