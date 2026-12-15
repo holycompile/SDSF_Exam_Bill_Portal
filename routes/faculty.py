@@ -35,6 +35,12 @@ def faculty_login():
     return render_template('login.html', login_message=login_message)
 
 @faculty_bp.route('/dashboard')
+@login_required
 def faculty_dashboard():
     faculty_username = session.get('faculty_username')
     return render_template('faculty_dashboard.html', faculty_username=faculty_username)
+
+@faculty_bp.route('/logout')
+def faculty_logout():
+    session.clear()
+    return redirect(url_for('faculty.faculty_login'))
