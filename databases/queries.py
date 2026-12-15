@@ -10,4 +10,15 @@ def validate_admin(username, password):
             SELECT username,password FROM ADMIN WHERE username=%s AND password=%s;
             """
             cursor.execute(sql,(username,password))
+            return cursor.fetchone()  # this will return a single Dictionary 
+            '''
+            A single Dictionary
+            (with DictCursor ):
+            {'id': 1, 'username':'admin', 'password':'xyzzz'}
+
+            '''
+            
+    finally:
+        conn.close()
+            
             
