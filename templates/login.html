@@ -6,10 +6,17 @@
     <title>Login</title>
 </head>
 <body>
+    {% include 'header.html' %}
      {% if login_message=='admin_login'  %}
                 <span>This is the Admin Login Page </span>
+                <form action="{{ url_for(admin.admin_login) }}" method ="POST" >
+                    <label for="username">Enter your username: </label>
+                    <input type="text" id="username" name="username">
+                </form>
+
      {% elif login_message == 'faculty_login_message' %}
                 <span>This is the Faculty Login Page </span>
      {% endif  %}
+    {% include 'footer.html' %}
 </body>
 </html>
