@@ -20,7 +20,11 @@
 
                 {% if 'admin_id' in session %}
 
-                <a href="{{ url_for('admin.admin_logout')}}">Logout</a>
+                <a href="{{ url_for('admin.admin_logout')}}">Admin Logout</a>
+
+                {% if 'faculty_id' in session %}
+
+                <a href="">Faculty Logout</a>
 
                 {% else %}
 

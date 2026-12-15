@@ -3,9 +3,11 @@
 {% block body %}
      {% if login_message=='admin_login'  %}
                 <span>This is the Admin Login Page </span>
+                <br>
                 <form action="{{ url_for('admin.admin_login') }}" method ="POST" >
                     <label for="username">Enter your username: </label>
                     <input type="text" id="username" name="username">
+                    <br>
                     <label for="password">Enter Your Password: </label>
                     <input type="password" id="password" name="password">
                     <input type="submit" value="Login">
@@ -13,6 +15,15 @@
 
      {% elif login_message == 'faculty_login_message' %}
                 <span>This is the Faculty Login Page </span>
+                <br>
+                <form action="{{ url_for('faculty.faculty_login') }}" method ="POST" >
+                    <label for="username">Enter your username: </label>
+                    <input type="text" id="username" name="username">
+                    <br>
+                    <label for="password">Enter Your Password: </label>
+                    <input type="password" id="password" name="password">
+                    <input type="submit" value="Login">
+                </form>
      {% elif error_message %}
                 <span>error_message</span>
      {% endif  %}
