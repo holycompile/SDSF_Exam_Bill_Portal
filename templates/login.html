@@ -6,6 +6,10 @@
     <title>Login</title>
 </head>
 <body>
-    This is the Login page 
+     {% if login_message=='admin_login'  %}
+                <span>This is the Admin Login Page </span>
+     {% elif login_message == 'faculty_login_message' %}
+                <span>This is the Faculty Login Page </span>
+     {% endif  %}
 </body>
 </html>
