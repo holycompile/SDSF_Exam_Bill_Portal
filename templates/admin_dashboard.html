@@ -2,7 +2,31 @@
 
 {% block body %}
 
-This is the Admin Dashboard ,  {{ admin_username }}
+This is the Admin Dashboard: Welcome ,  {{ admin_username }}
+
+{% if  message=='show_register_faculty_section'  %}
+    this is the register faculty form  please fill the form to register the Faculty member: 
+
+    <form action="{{ url_for('admin.register_faculty') }}">
+        <label for="faculty_name">Faculty Name: </label>
+        <input type="text" name="faculty_name" id="faculty_name" minlength="4" required>
+        <br>
+        <label for="desgination">Desgination: </label>
+        <input type="text" name="desgination" id="desgination" required>
+        <br>
+        <label for="faculty_no">Mobile Number: </label>
+        <input type="number" name="faculty_no" id="faculty_no" minlength="10" maxlength="10" required>
+        <br>
+        <label for="faculty_email">Email Id :</label>
+        <input type="email" name="faculty_email" id="faculty_email" required>
+        <br>
+        <label for="faculty_address">Address: </label>
+        <input type="text" name="faculty_address" id="faculty_address">
+        <br>
+        <input type="submit" name="Submit the details">
+
+    </form>
+{% endif %}
 
 
 {% endblock %}

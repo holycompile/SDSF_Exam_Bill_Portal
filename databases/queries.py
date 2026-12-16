@@ -33,4 +33,21 @@ def validate_faculty(username, password):
             cursor.execute(sql,(username,password))
             return cursor.fetchone()
     finally:
-        cursor.close()
+        conn.close()
+    
+
+def insert_faculty(faculty_username,faculty_password,faculty_name,designation,faculty_no,faculty_email,faculty_address):
+    conn=get_connection()
+    try:
+        with conn.cursor() as cursor:
+            sql="""
+            INSERT INTO FACULTY 
+            (username,password,name,designation,mobile_no,email_id,address)
+            VALUES
+            (%s, %s, %s, %s, %s, %s, %s);
+            """
+            cursor.execute(sql,(faculty_username,faculty_password,faculty_name,designation,faculty_no,faculty_email,faculty_address))
+            cursor.commit()
+            return cursor.lastrowid
+    finally:
+        conn.close()

@@ -2,7 +2,7 @@ from flask import Blueprint, render_template, request
 from functools import wraps
 from databases.queries import validate_admin
 from flask import flash, redirect, session,flash,url_for
-
+from databases.queries import insert_faculty
 
 admin_bp = Blueprint('admin', __name__)
 
@@ -53,3 +53,42 @@ def admin_dashboard():
 def admin_logout():
     session.clear()
     return redirect(url_for('admin.admin_login'))
+
+
+
+
+
+@admin_bp.route('/register_faculty', methods=["POST", "GET"])
+def register_faculty():
+    message='show_register_faculty_section'
+    
+    if request.method=="POST":
+        faculty_name=request.form.get('faculty_name')
+        designation = request.form.get('designation')
+        faculty_no = request.form.get('faculty_no')
+        faculty_email = request.form.get('faculty_email')
+        faculty_address = request.form.get('faculty_address')
+        # username shall be auto generated as well as the password for now 
+        # generating the username for now 
+        faculty_username=""
+        for i in range(0,5):
+            faculty_username+=faculty_name[i]  # 1st 4 letters 
+        faculty_username=faculty_username.capitalize()
+        mobile_no=str(faculty_no)
+        digits=""
+        for i in range(0,5):
+            digits+=mobile_no[i]   # 1st 4 digits
+        
+        faculty_username=faculty_username+digits
+        print(faculty_username)
+        
+        faculty_password = "SDSF@"+digits
+        print(faculty_password)
+        
+        faculty_insertion = insert_faculty(faculty_username,faculty_password,faculty_name,designation,faculty_no,faculty_email,faculty_address)
+        
+        if faculty_insertion:  # which means something has come up , a single dictionary has come up having key, value pairs
+            success_message="Registration is sucessfull, Details thats was inserted: "
+            return redirect
+            
+    return render_template('admin_dashboard.html', message=message)
