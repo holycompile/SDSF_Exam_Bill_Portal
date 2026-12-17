@@ -38,7 +38,7 @@ def admin_login():
             flash("Login Successfull!!")
             return redirect (url_for('admin.admin_dashboard'))
         else:
-           return render_template('login.html', error_message="Invalid Username / Password")
+           return render_template('login.html', error_message="Invalid Username / Password", login_message=login_message)
             
     return render_template('login.html',login_message=login_message)
 
@@ -102,6 +102,7 @@ def register_faculty():
 
 
 @admin_bp.route('/faculty_list_details')
+@login_required
 def show_faculty_list():
     msg="Show the Faculty Table"
     faculty_table=show_entire_faculty_table()

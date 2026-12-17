@@ -32,6 +32,10 @@ def faculty_login():
             session['faculty_username']=faculty_verify['username']
             flash("Login Successfull")
             return redirect(url_for('faculty.faculty_dashboard'))
+        
+        else:
+            error_msg="Invalid Faculty username / password"
+            return render_template('login.html', error_msg=error_msg)
     return render_template('login.html', login_message=login_message)
 
 @faculty_bp.route('/dashboard')

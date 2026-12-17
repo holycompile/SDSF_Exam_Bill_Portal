@@ -46,24 +46,26 @@ This is the Admin Dashboard: Welcome ,  {{ admin_username }}
 
 {% if msg == 'Show the Faculty Table' %}
 This is the entire faculty table : 
+
+        {% if faculty_table_export_success %}
+                {% for category, msg in faculty_table_export_success %}
+
+                    {{msg}}
+
+                {% endfor %}
+
+                # faculty_table that has come is a dictionary ( nested- dictionary )
+                {% for dic in faculty_table %}
+                    {% for key,value in dic.items() %}
+                        <p>
+                            <b>{{ key }}:</b>
+                            {{ value }}
+                        </p>
+                    {%endfor%}
+                {%endfor%}
+        {% endif %}
 {% endif %}
 
-{% if faculty_table_export_success %}
-        {% for category, msg in faculty_table_export_success %}
-
-            {{msg}}
-
-        {% endfor %}
-
-        # faculty_table that has come is a dictionary ( nested- dictionary )
-        {% for dic in faculty_table %}
-            {% for key,value in dic.items() in dic %}
-                <p>
-                    <b>{{ key }}:</b>
-                     {{ value }}
-                </p>
-            {%endfor%}
-        {%endfor%}
-{% endif %}
+        
 
 {% endblock %}
