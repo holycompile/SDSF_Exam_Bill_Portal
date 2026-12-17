@@ -4,7 +4,8 @@ from databases.queries import validate_admin
 from flask import flash, redirect, session,flash,url_for
 from databases.queries import insert_faculty
 from databases.queries import show_entire_faculty_table
-
+from databases.queries import validate_admin_password
+from databases.queries import update_admin_pass
 admin_bp = Blueprint('admin', __name__)
 
 
@@ -108,3 +109,55 @@ def show_faculty_list():
     faculty_table=show_entire_faculty_table()
     
     return render_template('admin_dashboard.html',msg=msg, faculty_table=faculty_table)
+
+
+@admin_bp.route('/update_password')
+@login_required
+def update_admin_pass():
+    msg="show_admin_password_change_form"
+    return render_template('update_password.html',msg=msg)
+
+@admin_bp.route('/validate_admin_password', methods=["GET", "POST"])
+@login_required
+def validate_admin_password():
+    if request.method=="POST":
+        admin_username=request.form.get('admin_username').strip()
+        password =request.form.get('pass').strip()
+        
+        # Validation: To check field presence 
+        if not password:
+            msg="show_admin_password_change_form"
+            error="Invalid Previous Password type something"
+            return render_template("update_password.html",msg=msg, error=error)
+        
+        # success_1 : there is something legal that has been put in the password field 
+        check_pass = validate_admin_password(admin_username,password)  # the single unified dictionary
+        
+        if check_pass: # which means something has come which means the previous password is correct
+            flash("Previous Password Matched !!, now you need to add your new password ","sucess_prev_pass_check")
+            return redirect(url_for('admin.pass_reset_admin'))
+        else:
+            error="Previous Password did not match "
+            render_template('update_password.html', error=error)  
+    return render_template("update_password.html")
+
+
+
+
+
+@admin_bp.route('/resetting_pass_for_admin', methods=["GET","POST"])
+def pass_reset_admin():
+    flash_msg = get_flashed_messages(with_categories=True, category_filter=['sucess_prev_pass_check'])
+    
+    if request.method=="POST":
+        new_pass=request.form.get('admin_new_pass').strip()
+        new_pass_2=request.form.get('admin_new_pass_2').strip()
+        
+        if new_pass != new_pass_2:
+            error="New password and confirm password do not match"
+            msg = "show_admin_password_change_form"
+            return render_template("update_password.html",error=error,msg=msg,flash_msg=flash_msg)
+        
+        else: # which means they match then we need to update in the database 
+            update_pass = update_admin_pass(new_pass,new_pass_2)
+    return render_template("update_password.html", flash_msg=flash_msg)
