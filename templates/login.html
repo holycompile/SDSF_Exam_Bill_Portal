@@ -6,7 +6,9 @@
         {% if error_message %}
             <div class="mb-5 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
                 {{ error_message }}
+                
             </div>
+            <a href=" {{ url_for('admin.admin_login') }} ">Back to Login</a>
         {% endif %}
 
         {% if login_message == 'admin_login' %}
