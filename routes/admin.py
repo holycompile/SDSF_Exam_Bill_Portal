@@ -1,8 +1,9 @@
-from flask import Blueprint, render_template, request
+from flask import Blueprint, render_template, request,get_flashed_messages
 from functools import wraps
 from databases.queries import validate_admin
 from flask import flash, redirect, session,flash,url_for
 from databases.queries import insert_faculty
+from databases.queries import show_entire_faculty_table
 
 admin_bp = Blueprint('admin', __name__)
 
@@ -46,7 +47,9 @@ def admin_login():
 @login_required
 def admin_dashboard():
     admin_username=session.get('admin_username')
-    return render_template('admin_dashboard.html', admin_username=admin_username, message="show admin header")
+    flash_msg= get_flashed_messages(with_categories=True)
+    faculty_table_export_success = get_flashed_messages(with_categories=True, category_filter=['faculty_table_export_success'])
+    return render_template('admin_dashboard.html', admin_username=admin_username, message="show admin header", flash_msg=flash_msg, faculty_table_export_success=faculty_table_export_success)
 
 
 @admin_bp.route('/logout')
@@ -59,6 +62,7 @@ def admin_logout():
 
 
 @admin_bp.route('/register_faculty', methods=["POST", "GET"])
+@login_required
 def register_faculty():
     message='show_register_faculty_section'
     
@@ -88,7 +92,18 @@ def register_faculty():
         faculty_insertion = insert_faculty(faculty_username,faculty_password,faculty_name,designation,faculty_no,faculty_email,faculty_address)
         
         if faculty_insertion:  # which means something has come up , a single dictionary has come up having key, value pairs
-            success_message="Registration is sucessfull, Details thats was inserted: "
-            return redirect
+            flash(f"Faculty Registered Succesffuly with the credentials: Name: {faculty_name},\n Designation:{designation}, \n Mobile No: {faculty_no}, \n Email: {faculty_email} \n, Address: {faculty_address} \n, Username: {faculty_username} and Auto-Generated Password: {faculty_password}", "success")
+            return redirect(url_for('admin.admin_dashboard'))
             
     return render_template('admin_dashboard.html', message=message)
+
+
+
+
+
+@admin_bp.route('/faculty_list_details')
+def show_faculty_list():
+    msg="Show the Faculty Table"
+    faculty_table=show_entire_faculty_table()
+    
+    return render_template('admin_dashboard.html',msg=msg, faculty_table=faculty_table)

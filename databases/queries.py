@@ -47,7 +47,20 @@ def insert_faculty(faculty_username,faculty_password,faculty_name,designation,fa
             (%s, %s, %s, %s, %s, %s, %s);
             """
             cursor.execute(sql,(faculty_username,faculty_password,faculty_name,designation,faculty_no,faculty_email,faculty_address))
-            cursor.commit()
+            conn.commit()
             return cursor.lastrowid
+    finally:
+        conn.close()
+        
+
+def show_entire_faculty_table():
+    conn=get_connection()
+    try:
+        with conn.cursor() as cursor:
+            sql="""
+            SELECT * FROM FACULTY;
+            """
+            cursor.execute(sql,)
+            return cursor.fetchall()
     finally:
         conn.close()
