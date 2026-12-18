@@ -71,6 +71,7 @@ def change_faculty_username():
        
         else: # which means all is fine 
             update_faculty_username = update_faculty_username(faculty_id, new_username)
-            
+            flash("Username updated successfully!", "success")
+            return redirect()
             
     return render_template("/faculty_templates/change_username_form.html")

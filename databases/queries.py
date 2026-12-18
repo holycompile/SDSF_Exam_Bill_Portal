@@ -125,7 +125,7 @@ def update_faculty_username(faculty_id, new_username):
             sql="""  
                 UPDATE FACULTY SET username=%s WHERE id=%s 
             """
-            cursor.execute(sql,(faculty_id,new_username))
+            cursor.execute(sql,(new_username,faculty_id))
             conn.commit()
             return cursor.rowcount
     finally:
