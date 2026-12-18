@@ -1,21 +1,7 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SDSF Exam Bill Portal</title>
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <link rel="icon" type="image/x-icon" href="/static/photo/departmentlogo_transparent.png">
-</head>
-<body class="bg-slate-50 min-h-screen flex flex-col">
+{% extends 'master_frame.html' %}
 
-    {% include 'header.html' %}
-
-    <main class="flex-1 flex items-center justify-center px-4 py-12">
-        This is the Exam Billing Portal Welcome to all
-    </main>
-
-    {% include 'footer.html' %}
-
-</body>
-</html>
+{% block body %}
+<div class="flex items-center justify-center px-4 py-12 text-slate-700 text-base font-medium">
+    This is the Exam Billing Portal Welcome to all
+</div>
+{% endblock %}

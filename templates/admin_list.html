@@ -1,0 +1,30 @@
+{% extends 'master_frame.html' %}
+
+{% block body %}
+
+    
+
+    This is the Admin List
+    {% if admin_list %}
+        <table>
+            <thead>
+                <tr>
+                    {% for key in admin_list[0].keys() %}
+                                <th class="px-4 py-3 border-r border-slate-200 last:border-r-0 whitespace-nowrap">{{ key }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    {% for dic in admin_list %}
+                        <tr class="hover:bg-slate-50">
+                            {% for value in dic.values() %}
+                                <td class="px-4 py-2.5 border-r border-slate-200 last:border-r-0 whitespace-nowrap">{{ value if value is not none else '-' }}</td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tr>
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,72 @@
+{% set ep = request.endpoint %}
+<aside class="w-full md:w-64 shrink-0 bg-white border-b md:border-b-0 md:border-r border-slate-200 px-4 py-5">
+    {% if 'admin_id' in session %}
+        <p class="px-3 mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Admin Menu
+        </p>
+        <nav class="space-y-1">
+            <a href="{{ url_for('admin.admin_dashboard') }}"
+               class="block px-3.5 py-2.5 rounded-lg text-sm font-medium transition {{ 'bg-slate-900 text-white' if ep == 'admin.admin_dashboard' else 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
+                Admin Dashboard
+            </a>
+            <a href="{{ url_for('admin.register_faculty') }}"
+               class="block px-3.5 py-2.5 rounded-lg text-sm font-medium transition {{ 'bg-slate-900 text-white' if ep == 'admin.register_faculty' else 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
+                Register Faculty
+            </a>
+            <a href="{{ url_for('admin.show_faculty_list') }}"
+               class="block px-3.5 py-2.5 rounded-lg text-sm font-medium transition {{ 'bg-slate-900 text-white' if ep == 'admin.show_faculty_list' else 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
+                Show Faculty List
+            </a>
+            <a href="{{ url_for('admin.show_admin_list') }}"
+               class="block px-3.5 py-2.5 rounded-lg text-sm font-medium transition {{ 'bg-slate-900 text-white' if ep == 'admin.show_admin_list' else 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
+                Show Admin List
+            </a>
+            <a href="{{ url_for('admin.update_admin_pass') }}"
+               class="block px-3.5 py-2.5 rounded-lg text-sm font-medium transition {{ 'bg-slate-900 text-white' if ep in ['admin.update_admin_pass', 'admin.validate_admin_password', 'admin.pass_reset_admin'] else 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
+                Update Admin Password
+            </a>
+            <div class="pt-3 mt-3 border-t border-slate-200">
+                <a href="{{ url_for('admin.admin_logout') }}"
+                   class="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 transition">
+                    Admin Logout
+                </a>
+            </div>
+        </nav>
+
+    {% elif 'faculty_id' in session %}
+        <p class="px-3 mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Faculty Menu
+        </p>
+        <nav class="space-y-1">
+            <a href="{{ url_for('faculty.faculty_dashboard') }}"
+               class="block px-3.5 py-2.5 rounded-lg text-sm font-medium transition {{ 'bg-slate-900 text-white' if ep == 'faculty.faculty_dashboard' else 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
+                Faculty Dashboard
+            </a>
+            <div class="pt-3 mt-3 border-t border-slate-200">
+                <a href="{{ url_for('faculty.faculty_logout') }}"
+                   class="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 transition">
+                    Faculty Logout
+                </a>
+            </div>
+        </nav>
+
+    {% else %}
+        <p class="px-3 mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Portal Login
+        </p>
+        <nav class="space-y-1">
+            <a href="{{ url_for('home') }}"
+               class="block px-3.5 py-2.5 rounded-lg text-sm font-medium transition {{ 'bg-slate-900 text-white' if ep == 'home' else 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
+                Home
+            </a>
+            <a href="{{ url_for('admin.admin_login') }}"
+               class="block px-3.5 py-2.5 rounded-lg text-sm font-medium transition {{ 'bg-slate-900 text-white' if ep == 'admin.admin_login' else 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
+                Admin Login
+            </a>
+            <a href="{{ url_for('faculty.faculty_login') }}"
+               class="block px-3.5 py-2.5 rounded-lg text-sm font-medium transition {{ 'bg-slate-900 text-white' if ep == 'faculty.faculty_login' else 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
+                Faculty Login
+            </a>
+        </nav>
+    {% endif %}
+</aside>

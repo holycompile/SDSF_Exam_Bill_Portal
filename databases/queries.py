@@ -76,9 +76,44 @@ def validate_admin_password(admin_username,password):
         conn.close()
         
 
-def update_admin_pass(new_pass,new_pass_2):
+def update_admin_pass(new_pass_2,username):
     conn=get_connection()
     try:
         with conn.cursor() as cursor:
-            sql=""" UPDATE ADMIN password=%s WHERE username=%s; """
-            cursor.execute(sql,())   
+            sql=""" UPDATE ADMIN SET password=%s WHERE username=%s; """
+            cursor.execute(sql,(new_pass_2,username))
+            conn.commit()
+            return cursor.rowcount
+    finally:
+        conn.close()   
+        
+def show_admin_list():
+    conn=get_connection()
+    try:
+        with conn.cursor() as cursor:
+            sql="""
+                SELECT * FROM ADMIN; 
+                """
+            cursor.execute(sql,)
+            cursor.fetchall()
+            # will return a list of dictionary in python 
+           """
+            [
+                {  'id': 1,
+                    'username':xyz,
+                    'password':534367,
+                    'created_at':1/1/26
+                },
+                {
+                    'id':2,
+                    'username':uydu,
+                    'password':6325,
+                    'created_at':7/7/26
+                }
+                .....
+            ]
+           """
+    finally:
+        conn.close()
+           
+            

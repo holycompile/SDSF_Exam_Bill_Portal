@@ -3,16 +3,33 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Master_frame</title>
+    <title>{% block title %}SDSF Exam Bill Portal{% endblock %}</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="icon" type="image/x-icon" href="/static/photo/departmentlogo_transparent.png">
 </head>
 <body class="bg-slate-50 min-h-screen flex flex-col">
     {% include 'header.html' %}
-    <main class="flex-1">
-        {% block body %}
-        <!-- Child template contents are dynamically injected here -->
-        {% endblock %}
-    </main>
+    <div class="flex-1 flex flex-col md:flex-row">
+        {% include '_sidebar.html' %}
+        <main class="flex-1 min-w-0">
+            {% block body %}
+            <!-- Child template contents are dynamically injected here -->
+            {% endblock %}
+        </main>
+    </div>
     {% include 'footer.html' %}
+    <script>
+        document.addEventListener("click", function (e) {
+            const btn = e.target.closest("[data-toggle-password]");
+            if (!btn) return;
+            const input = document.getElementById(btn.dataset.togglePassword);
+            if (!input) return;
+            const isHidden = input.type === "password";
+            input.type = isHidden ? "text" : "password";
+            btn.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+            btn.querySelector(".eye-open")?.classList.toggle("hidden", isHidden);
+            btn.querySelector(".eye-closed")?.classList.toggle("hidden", !isHidden);
+        });
+    </script>
 </body>
 </html>

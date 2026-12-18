@@ -1,0 +1,16 @@
+{% if error %}
+    <div class="alert-danger">{{ error }}</div>
+{% endif %}
+
+{# IMPORTANT: Name the loop item flash_text (never msg!) so page msg flags stay intact #}
+{% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, flash_text in messages %}
+                {% if category in ['danger', 'error'] %}
+                        <div class="alert-danger">{{ flash_text }}</div>
+                {% else %}
+                    <div class="alert-success">{{ flash_text }}</div>
+                {% endif %}
+            {% endfor %}
+    {% endif %}
+{% endwith %}

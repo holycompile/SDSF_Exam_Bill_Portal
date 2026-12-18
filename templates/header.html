@@ -1,7 +1,6 @@
 <header class="bg-white border-b border-slate-200 shadow-xs">
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <div class="w-full px-4 sm:px-6 py-3">
-        <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+        <div class="flex items-center justify-between gap-4">
             <!-- Left: SDSF Logo & Title -->
             <div class="flex items-center gap-3 sm:gap-4">
                 <img
@@ -14,32 +13,13 @@
                         Devi Ahilya Vishwavidyalaya, Indore
                     </p>
                     <h1 class="text-base sm:text-xl font-bold text-slate-900 tracking-tight">
-                        School of Data Science and Forecasting 
+                        School of Data Science and Forecasting
                     </h1>
                 </div>
-
-                {% if 'admin_id' in session %}
-
-                <a href="{{ url_for('admin.admin_logout')     }}">Admin Logout</a>
-                <a href="{{ url_for('admin.register_faculty') }}">Register Faculty</a>
-                <a href="{{ url_for('admin.show_faculty_list') }}">Show Faculty List</a>
-                <a href="{{ url_for('admin.update_admin_pass') }}">Update Admin Password</a>
-
-                {% elif 'faculty_id' in session %}
-
-                <a href="{{ url_for('faculty.faculty_logout')}}">Faculty Logout</a>
-
-                {% else %}
-
-                <a href="{{ url_for('admin.admin_login')}}">Admin Login</a>
-                <a href="{{ url_for('faculty.faculty_login') }}">Faculty Login</a>
-
-                {% endif %}
             </div>
 
-            <!-- Right: Portal Badge & DAVV Logo -->
+            <!-- Right: DAVV Logo -->
             <div class="flex items-center gap-3 sm:gap-4">
-                
                 <img
                     src="{{ url_for('static', filename='photo/davvLogo.png') }}"
                     alt="DAVV Logo"
