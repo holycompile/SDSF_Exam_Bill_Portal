@@ -1,0 +1,20 @@
+{% extends 'master_frame.html' %}
+
+{% block body %}
+
+This is the change username form for Faculty:
+
+    <form>
+        <label for="current_username">State your current username: </label>
+        <input type="text" name="current_username" id="current_username" required>
+        <br>
+        <label for="new_username">New Username: </label>
+        <input type="text" name="new_username" id="new_username" required>
+        <br>
+        <input type="submit" value="Update">
+    </form>
+
+    {% if msg_invalid_username %}
+        {{ msg_invalid_username }}
+    {% endif %}
+{% endblock %}

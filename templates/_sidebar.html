@@ -42,12 +42,18 @@
                class="block px-3.5 py-2.5 rounded-lg text-sm font-medium transition {{ 'bg-slate-900 text-white' if ep == 'faculty.faculty_dashboard' else 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
                 Faculty Dashboard
             </a>
+
+            <a href="{{ url_for('faculty.change_faculty_username') }}">
+                Change username
+            </a>
+
             <div class="pt-3 mt-3 border-t border-slate-200">
                 <a href="{{ url_for('faculty.faculty_logout') }}"
                    class="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 transition">
                     Faculty Logout
                 </a>
             </div>
+
         </nav>
 
     {% else %}

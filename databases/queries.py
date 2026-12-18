@@ -87,7 +87,7 @@ def update_admin_pass(new_pass_2,username):
     finally:
         conn.close()   
         
-def show_admin_list():
+def show_admin_list_fnc():
     conn=get_connection()
     try:
         with conn.cursor() as cursor:
@@ -95,25 +95,38 @@ def show_admin_list():
                 SELECT * FROM ADMIN; 
                 """
             cursor.execute(sql,)
-            cursor.fetchall()
-            # will return a list of dictionary in python 
-           """
-            [
-                {  'id': 1,
-                    'username':xyz,
-                    'password':534367,
-                    'created_at':1/1/26
-                },
-                {
-                    'id':2,
-                    'username':uydu,
-                    'password':6325,
-                    'created_at':7/7/26
-                }
-                .....
-            ]
-           """
+            return cursor.fetchall()
+            #returns the list of dictionary
+            """
+                [
+                    {  'id': 1,
+                        'username':xyz,
+                        'password':534367,
+                        'created_at':1/1/26
+                    },
+                    {
+                        'id':2,
+                        'username':uydu,
+                        'password':6325,
+                        'created_at':7/7/26
+                    }
+                    .....
+                ]
+            """
     finally:
         conn.close()
            
             
+            
+def update_faculty_username(faculty_id, new_username):
+    conn = get_connection()
+    try:
+        with conn.cursor() as cursor:
+            sql="""  
+                UPDATE FACULTY SET username=%s WHERE id=%s 
+            """
+            cursor.execute(sql,(faculty_id,new_username))
+            conn.commit()
+            return cursor.rowcount
+    finally:
+        conn.close()

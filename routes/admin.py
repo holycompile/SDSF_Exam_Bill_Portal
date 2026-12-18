@@ -6,7 +6,7 @@ from databases.queries import insert_faculty
 from databases.queries import show_entire_faculty_table
 from databases.queries import validate_admin_password as verify_admin_credentials
 from databases.queries import update_admin_pass as update_admin_password_db
-from databases.queries import show_admin_list
+from databases.queries import show_admin_list_fnc
 
 
 admin_bp = Blueprint('admin', __name__)
@@ -200,5 +200,5 @@ def pass_reset_admin():
 @admin_bp.route('/show_admin_list')
 @login_required
 def show_admin_list():
-    admin_list=show_admin_list()
+    admin_list=show_admin_list_fnc()
     return render_template("admin_list.html", admin_list=admin_list)
