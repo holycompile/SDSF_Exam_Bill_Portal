@@ -1,0 +1,38 @@
+{% extends 'master_frame.html' %}
+{% from '_password_input.html' import password_field %}
+
+{% block body %}
+<div class="flex items-center justify-center px-4 py-12">
+    <div class="w-full max-w-md bg-white border border-slate-200 rounded-xl shadow-sm p-8">
+        <div class="mb-6">
+            <h2 class="text-xl font-bold text-slate-900">Set New Password</h2>
+            <p class="text-sm text-slate-500 mt-1">Enter and confirm your new faculty password.</p>
+        </div>
+
+        {% if flash_msgs %}
+            {% for category, msg in flash_msgs %}
+                <div class="mb-4 p-3 rounded-lg text-sm border
+                    {% if category in ['danger', 'error'] %}bg-red-50 border-red-200 text-red-700
+                    {% else %}bg-emerald-50 border-emerald-200 text-emerald-800{% endif %}">
+                    {{ msg }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% if error %}
+            <div class="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        <form action="{{ url_for('faculty.set_new_faculty_pass') }}" method="POST" class="space-y-4">
+            {{ password_field('new_pass', 'new_pass', 'New Password', 'Enter new password') }}
+            {{ password_field('conf_pass', 'conf_pass', 'Confirm New Password', 'Re-enter new password') }}
+            <button type="submit"
+                    class="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-lg transition cursor-pointer">
+                Update Password
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

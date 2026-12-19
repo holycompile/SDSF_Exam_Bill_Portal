@@ -130,3 +130,28 @@ def update_faculty_username(faculty_id, new_username):
             return cursor.rowcount
     finally:
         conn.close()
+        
+        
+        
+def validate_faculty_prev_pass(faculty_id,prev_pass):
+    conn=get_connection()
+    try:
+        with conn.cursor() as cursor:
+            sql = """ SELECT * FROM FACULTY WHERE id=%s and password=%s; """
+            cursor.execute(sql,(faculty_id,prev_pass))
+            return cursor.fetchone()  # will return the unified dictionary
+    finally:
+        conn.close()
+        
+
+def set_new_faculty_pass__(faculty_id, new_pass):
+    conn=get_connection()
+    try:
+        with conn.cursor() as cursor:
+            sql = """ UPDATE FACULTY SET password=%s WHERE id=%s; """
+            cursor.execute(sql,(new_pass,faculty_id))
+            conn.commit()
+            return cursor.rowcount  # rowcount returns 0 if nothing has been updated 
+    finally:
+        conn.close()
+            

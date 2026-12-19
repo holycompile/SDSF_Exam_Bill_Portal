@@ -1,7 +1,9 @@
-from flask import Blueprint, render_template, request, session, redirect,flash,url_for
+from flask import Blueprint, render_template, request, session, redirect,flash,url_for, get_flashed_messages
 from functools import wraps
 from databases.queries import validate_faculty
 from databases.queries import update_faculty_username
+from databases.queries import validate_faculty_prev_pass
+from databases.queries import set_new_faculty_pass__
 
 faculty_bp = Blueprint('faculty', __name__)
 
@@ -43,7 +45,12 @@ def faculty_login():
 @login_required
 def faculty_dashboard():
     faculty_username = session.get('faculty_username')
-    return render_template('faculty_dashboard.html', faculty_username=faculty_username)
+    flash_msg = get_flashed_messages(with_categories=True , category_filter=['success'])
+    return render_template('faculty_dashboard.html', faculty_username=faculty_username, flash_msg=flash_msg)
+
+
+
+
 
 @faculty_bp.route('/logout')
 def faculty_logout():
@@ -78,7 +85,70 @@ def change_faculty_username():
     return render_template("/faculty_templates/change_username_form.html")
 
 
-@faculty_bp.route('/change_password')
+@faculty_bp.route('/change_password', methods=["POST","GET"])
 @login_required
 def change_faculty_password():
-    return render_template('/faculty_templates/change_username_form.html')
+    faculty_id = session.get('faculty_id')
+    faculty_username = session.get('faculty_username')
+    
+    # now we have the current faculty user here 
+    
+    if request.method == "POST":
+        f_username=request.form.get('username').strip()
+        prev_pass = request.form.get('prev_pass').strip()
+        
+        if f_username != faculty_username:
+            return render_template('/faculty_templates/change_password_form.html', error = "Current username did not Match the given Username, Enter a Valid Username")
+        if not f_username or not prev_pass:
+            return render_template('/faculty_templates/change_password_form.html', error="All fields required")
+        
+        # now we shall validate 1st the prev_pass entered by him
+        validation = validate_faculty_prev_pass(faculty_id,prev_pass)
+        
+        if  not validation:  # which means nothing has come up 
+            return render_template("/faculty_templates/change_password_form.html", error="Previous Password did not match at all")
+        
+        # which means its success
+        # Unlock Step 2 in session
+        session['faculty_old_pass_verified'] = True  # <----- Very Important we are making a mark
+        # we are assigning a session here very important 
+        # so that then only it will open form 2 
+        flash("Credentials matched sucessful, Now state your current password change", "success")
+        return redirect(url_for('faculty.set_new_faculty_pass'))
+    
+    return render_template('/faculty_templates/change_password_form.html')
+
+
+
+@faculty_bp.route('/set_new_pass', methods=["GET","POST"])
+@login_required
+def set_new_faculty_pass():
+    flash_msgs = get_flashed_messages(with_categories=True , category_filter="success")
+    faculty_id = session.get('faculty_id')
+    
+    # get the main mark that we made in From 1
+    faculty_old_pass_verified = session.get('faculty_old_pass_verified')
+    
+    if faculty_old_pass_verified != True:
+       flash("Please verify your current password first.", "danger")
+       return redirect(url_for('faculty.change_faculty_password')) 
+    
+    if request.method=="POST":
+        new_pass=request.form.get('new_pass')
+        conf_pass = request.form.get('conf_pass')
+        
+        if not new_pass or not conf_pass:
+            return render_template('/faculty_templates/set_new_pass_form.html',error="Form fillup incomplete")
+        if new_pass!=conf_pass:
+            return render_template('/faculty_templates/set_new_pass_form.html', error="Confrim Password did not match the new set password")
+        # otherwise it means all fine 
+        validation = set_new_faculty_pass__(faculty_id, new_pass)
+        
+        if validation == 0 : # as rowcount returns 0 is nothing was updated 
+            return render_template('/faculty_templates/set_new_pass_form.html',error="database error coount update the password")
+        
+        #otherwise all is well and its good 
+        
+        flash("Password updated successfuly!!", "success")
+        return redirect(url_for('faculty.faculty_dashboard'))
+    return render_template('/faculty_templates/set_new_pass_form.html', flash_msgs=flash_msgs)
