@@ -60,7 +60,7 @@ def change_faculty_username():
     faculty_username= session.get('faculty_username')
     faculty_id = session.get('faculty_id')
     
-    if request.methood=="POST":
+    if request.method=="POST":
         current_username=request.form.get('current_username').strip()
         new_username = request.form.get('new_username').strip()
         
@@ -70,8 +70,15 @@ def change_faculty_username():
        
        
         else: # which means all is fine 
-            update_faculty_username = update_faculty_username(faculty_id, new_username)
+            update_faculty_username_ = update_faculty_username(faculty_id, new_username)
+            faculty_username= session.get('faculty_username')
             flash("Username updated successfully!", "success")
-            return redirect()
+            return redirect(url_for('change_username_form.html'))
             
     return render_template("/faculty_templates/change_username_form.html")
+
+
+@faculty_bp.route('/change_password')
+@login_required
+def change_faculty_password():
+    return render_template('/faculty_templates/change_username_form.html')
