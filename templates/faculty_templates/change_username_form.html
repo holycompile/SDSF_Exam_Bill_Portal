@@ -1,22 +1,37 @@
 {% extends 'master_frame.html' %}
 
 {% block body %}
+<div class="flex items-center justify-center px-4 py-10">
+    <div class="w-full max-w-md bg-white border border-gray-400 p-6">
+        <div class="mb-5 border-b border-gray-300 pb-3">
+            <h2 class="text-lg font-bold text-gray-900">Change Username</h2>
+            <p class="text-sm text-gray-600 mt-1">Update your faculty login username.</p>
+        </div>
 
-This is the change username form for Faculty:
+        {% if msg_invalid_username %}
+            <div class="mb-4 px-3 py-2 bg-red-50 border border-red-400 text-red-800 text-sm">
+                {{ msg_invalid_username }}
+            </div>
+        {% endif %}
 
-    <form action="{{ url_for('faculty.change_faculty_username') }}" method="POST">
-        <label for="current_username">State your current username: </label>
-        <input type="text" name="current_username" id="current_username" required>
-        <br>
-        <label for="new_username">New Username: </label>
-        <input type="text" name="new_username" id="new_username" required>
-        <br>
-        <input type="submit" value="Update">
-    </form>
+        {% include 'alerts.html' %}
 
-    {% if msg_invalid_username %}
-        {{ msg_invalid_username }}
-    {% endif %}
-
-    {% include 'alerts.html' %}
+        <form action="{{ url_for('faculty.change_faculty_username') }}" method="POST" class="space-y-4">
+            <div>
+                <label for="current_username" class="block text-sm font-medium text-gray-800 mb-1">State your current username</label>
+                <input type="text" name="current_username" id="current_username" required placeholder="Enter current username"
+                       class="w-full px-3 py-2 text-sm text-gray-900 bg-white border border-gray-400 focus:outline-none focus:border-slate-800">
+            </div>
+            <div>
+                <label for="new_username" class="block text-sm font-medium text-gray-800 mb-1">New Username</label>
+                <input type="text" name="new_username" id="new_username" required placeholder="Enter new username"
+                       class="w-full px-3 py-2 text-sm text-gray-900 bg-white border border-gray-400 focus:outline-none focus:border-slate-800">
+            </div>
+            <button type="submit"
+                    class="w-full py-2 px-4 bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium cursor-pointer">
+                Update
+            </button>
+        </form>
+    </div>
+</div>
 {% endblock %}

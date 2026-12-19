@@ -1,15 +1,19 @@
 {% extends 'master_frame.html' %}
 
 {% block body %}
-This is the Faculty Dashboard, Welcome {{ faculty_username }}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-4">
+    <div class="bg-white border border-gray-300 px-4 py-3">
+        <p class="text-sm text-gray-800">
+            This is the Faculty Dashboard, Welcome <span class="font-bold text-gray-900">{{ faculty_username }}</span>
+        </p>
+    </div>
 
     {% if flash_msgs %}
         {% for category, msg in flash_msgs %}
-            <div class="p-3 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 mb-4">
+            <div class="px-3 py-2 border text-sm {% if category in ['danger', 'error'] %}bg-red-50 border-red-400 text-red-800{% else %}bg-green-50 border-green-500 text-green-800{% endif %}">
                 {{ msg }}
             </div>
-        {%endfor%}
+        {% endfor %}
     {% endif %}
-
-
+</div>
 {% endblock %}

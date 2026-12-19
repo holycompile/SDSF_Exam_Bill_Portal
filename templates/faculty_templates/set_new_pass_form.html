@@ -2,25 +2,25 @@
 {% from '_password_input.html' import password_field %}
 
 {% block body %}
-<div class="flex items-center justify-center px-4 py-12">
-    <div class="w-full max-w-md bg-white border border-slate-200 rounded-xl shadow-sm p-8">
-        <div class="mb-6">
-            <h2 class="text-xl font-bold text-slate-900">Set New Password</h2>
-            <p class="text-sm text-slate-500 mt-1">Enter and confirm your new faculty password.</p>
+<div class="flex items-center justify-center px-4 py-10">
+    <div class="w-full max-w-md bg-white border border-gray-400 p-6">
+        <div class="mb-5 border-b border-gray-300 pb-3">
+            <h2 class="text-lg font-bold text-gray-900">Set New Password</h2>
+            <p class="text-sm text-gray-600 mt-1">Enter and confirm your new faculty password.</p>
         </div>
 
         {% if flash_msgs %}
             {% for category, msg in flash_msgs %}
-                <div class="mb-4 p-3 rounded-lg text-sm border
-                    {% if category in ['danger', 'error'] %}bg-red-50 border-red-200 text-red-700
-                    {% else %}bg-emerald-50 border-emerald-200 text-emerald-800{% endif %}">
+                <div class="mb-4 px-3 py-2 text-sm border
+                    {% if category in ['danger', 'error'] %}bg-red-50 border-red-400 text-red-800
+                    {% else %}bg-green-50 border-green-500 text-green-800{% endif %}">
                     {{ msg }}
                 </div>
             {% endfor %}
         {% endif %}
 
         {% if error %}
-            <div class="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+            <div class="mb-4 px-3 py-2 bg-red-50 border border-red-400 text-red-800 text-sm">
                 {{ error }}
             </div>
         {% endif %}
@@ -29,7 +29,7 @@
             {{ password_field('new_pass', 'new_pass', 'New Password', 'Enter new password') }}
             {{ password_field('conf_pass', 'conf_pass', 'Confirm New Password', 'Re-enter new password') }}
             <button type="submit"
-                    class="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-lg transition cursor-pointer">
+                    class="w-full py-2 px-4 bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium cursor-pointer">
                 Update Password
             </button>
         </form>
