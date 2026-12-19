@@ -23,10 +23,26 @@
                 <p class="text-sm text-gray-600 mt-1">Please fill the form to register the faculty member.</p>
             </div>
 
+            {% if error %}
+                <div class="mb-4 px-3 py-2 bg-red-50 border border-red-400 text-red-800 text-sm">
+                    {{ error }}
+                </div>
+            {% endif %}
+
             <form action="{{ url_for('admin.register_faculty') }}" method="POST" class="space-y-4">
+                <div>
+                    <label for="faculty_username" class="block text-sm font-medium text-gray-800 mb-1">Faculty Username</label>
+                    <input type="text" name="faculty_username" id="faculty_username" required
+                           class="w-full px-3 py-2 text-sm text-gray-900 bg-white border border-gray-400 focus:outline-none focus:border-slate-800">
+                </div>
                 <div>
                     <label for="faculty_name" class="block text-sm font-medium text-gray-800 mb-1">Faculty Name</label>
                     <input type="text" name="faculty_name" id="faculty_name" minlength="4" required
+                           class="w-full px-3 py-2 text-sm text-gray-900 bg-white border border-gray-400 focus:outline-none focus:border-slate-800">
+                </div>
+                <div>
+                    <label for="enrollment_no" class="block text-sm font-medium text-gray-800 mb-1">Faculty Enrollment Number</label>
+                    <input type="text" name="enrollment_no" id="enrollment_no" required placeholder="e.g. DS20241234 or 20241234"
                            class="w-full px-3 py-2 text-sm text-gray-900 bg-white border border-gray-400 focus:outline-none focus:border-slate-800">
                 </div>
                 <div>

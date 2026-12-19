@@ -31,8 +31,10 @@ def admin_login():
     login_message="admin_login"
     
     if request.method=='POST':
-        username=request.form.get('username')
-        password=request.form.get('password')
+        username=(request.form.get('username') or '').strip()
+        password=(request.form.get('password') or '').strip()
+        if not username or not password:
+            return render_template('login.html', error_message="Please enter both username and password.", login_message=login_message)
         
         validate_admin_result = validate_admin(username,password)
         
@@ -71,32 +73,29 @@ def register_faculty():
     message='show_register_faculty_section'
     
     if request.method=="POST":
+        faculty_username = (request.form.get('faculty_username') or '').strip()
         faculty_name=request.form.get('faculty_name')
+        enrollment_no = (request.form.get('enrollment_no') or '').strip()
         designation = request.form.get('designation')
         faculty_no = request.form.get('faculty_no')
         faculty_email = request.form.get('faculty_email')
         faculty_address = request.form.get('faculty_address')
-        # username shall be auto generated as well as the password for now 
-        # generating the username for now 
-        faculty_username=""
-        for i in range(0,5):
-            faculty_username+=faculty_name[i]  # 1st 4 letters 
-        faculty_username=faculty_username.capitalize()
-        mobile_no=str(faculty_no)
-        digits=""
-        for i in range(0,5):
-            digits+=mobile_no[i]   # 1st 4 digits
-        
-        faculty_username=faculty_username+digits
-        print(faculty_username)
-        
-        faculty_password = "SDSF@"+digits
+
+        if not faculty_username:
+            return render_template('admin_dashboard.html', message=message, error="Please enter a faculty username.")
+
+        digits = "".join(ch for ch in enrollment_no if ch.isdigit())[:4]
+        if len(digits) < 4:
+            return render_template('admin_dashboard.html', message=message, error="Enrollment number must contain at least 4 digits.")
+
+        # Default password = SDSF@ + first 4 digits of enrollment number
+        faculty_password = "SDSF@" + digits
         print(faculty_password)
         
-        faculty_insertion = insert_faculty(faculty_username,faculty_password,faculty_name,designation,faculty_no,faculty_email,faculty_address)
+        faculty_insertion = insert_faculty(faculty_username,faculty_password,faculty_name,designation,faculty_no,faculty_email,faculty_address,enrollment_no)
         
         if faculty_insertion:  # which means something has come up , a single dictionary has come up having key, value pairs
-            flash(f"Faculty Registered Succesffuly with the credentials: Name: {faculty_name},\n Designation:{designation}, \n Mobile No: {faculty_no}, \n Email: {faculty_email} \n, Address: {faculty_address} \n, Username: {faculty_username} and Auto-Generated Password: {faculty_password}", "success")
+            flash(f"Faculty Registered Succesffuly with the credentials: Name: {faculty_name},\n Enrollment No: {enrollment_no},\n Designation:{designation}, \n Mobile No: {faculty_no}, \n Email: {faculty_email} \n, Address: {faculty_address} \n, Username: {faculty_username} and Auto-Generated Password: {faculty_password}", "success")
             return redirect(url_for('admin.admin_dashboard'))
             
     return render_template('admin_dashboard.html', message=message)

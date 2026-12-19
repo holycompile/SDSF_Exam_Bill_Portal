@@ -8,11 +8,7 @@
             <div class="mb-4 px-3 py-2 bg-red-50 border border-red-400 text-red-800 text-sm">
                 {{ error_message }}
             </div>
-            <div class="mb-4">
-                <a href=" {{ url_for('admin.admin_login') }} " class="text-sm text-slate-800 underline hover:text-slate-600">
-                    Back to Login
-                </a>
-            </div>
+           
         {% endif %}
 
         {% if error_msg=='Invalid Faculty username / password' %}

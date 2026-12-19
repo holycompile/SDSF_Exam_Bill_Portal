@@ -14,6 +14,7 @@ create table if not exists faculty(
     mobile_no varchar(15) not null,
     email_id varchar(50) not null,
     address varchar(50),
+    enrollment_no varchar(50),
     created_at timestamp default current_timestamp
 
 );

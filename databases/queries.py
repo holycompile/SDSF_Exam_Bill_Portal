@@ -7,7 +7,7 @@ def validate_admin(username, password):
     try: 
         with conn.cursor() as cursor:
             sql = """
-            SELECT id,username,password FROM ADMIN WHERE username=%s AND password=%s;
+            SELECT id,username,password FROM admin WHERE username=%s AND password=%s;
             """
             cursor.execute(sql,(username,password))
             return cursor.fetchone()  # this will return a single Dictionary 
@@ -36,17 +36,17 @@ def validate_faculty(username, password):
         conn.close()
     
 
-def insert_faculty(faculty_username,faculty_password,faculty_name,designation,faculty_no,faculty_email,faculty_address):
+def insert_faculty(faculty_username,faculty_password,faculty_name,designation,faculty_no,faculty_email,faculty_address,enrollment_no):
     conn=get_connection()
     try:
         with conn.cursor() as cursor:
             sql="""
-            INSERT INTO FACULTY 
-            (username,password,name,designation,mobile_no,email_id,address)
+            INSERT INTO faculty 
+            (username,password,name,designation,mobile_no,email_id,address,enrollment_no)
             VALUES
-            (%s, %s, %s, %s, %s, %s, %s);
+            (%s, %s, %s, %s, %s, %s, %s, %s);
             """
-            cursor.execute(sql,(faculty_username,faculty_password,faculty_name,designation,faculty_no,faculty_email,faculty_address))
+            cursor.execute(sql,(faculty_username,faculty_password,faculty_name,designation,faculty_no,faculty_email,faculty_address,enrollment_no))
             conn.commit()
             return cursor.lastrowid
     finally:
