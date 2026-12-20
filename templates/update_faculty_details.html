@@ -1,0 +1,29 @@
+{% extends 'master_frame.html' %}
+
+{% block body %}
+
+<h1> Faculty Update Page: ( Authorised only under Admin ) </h1>
+
+
+    
+
+    {% if msg  %}
+
+        Form 1 , State the Faculty ID: 
+        
+        <form action="{{ url_for('admin.calling_update_faculty')  }}" method="POST">
+            <label for="faculty_id">Faculty ID:</label>
+            <input type="number" name="faculty_id" id="faculty_id">
+            <br>
+            <input type="submit" value="Search">
+        </form>
+
+        {% if error %}
+            {{ error }}
+        {% endif %}
+
+    {% endif %}
+
+
+
+{% endblock %}

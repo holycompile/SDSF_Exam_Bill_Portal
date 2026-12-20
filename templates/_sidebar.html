@@ -17,6 +17,10 @@
                class="block px-3 py-2 text-sm font-medium border {{ 'bg-slate-800 text-white border-slate-800' if ep == 'admin.show_faculty_list' else 'text-gray-800 border-transparent hover:bg-gray-100 hover:border-gray-300' }}">
                 Show Faculty List
             </a>
+            <a href="{{ url_for('admin.calling_update_faculty') }}"
+               class="block px-3 py-2 text-sm font-medium border {{ 'bg-slate-800 text-white border-slate-800' if ep == 'admin.calling_update_faculty' else 'text-gray-800 border-transparent hover:bg-gray-100 hover:border-gray-300' }}">
+                Update Faculty 
+            </a>
             <a href="{{ url_for('admin.show_admin_list') }}"
                class="block px-3 py-2 text-sm font-medium border {{ 'bg-slate-800 text-white border-slate-800' if ep == 'admin.show_admin_list' else 'text-gray-800 border-transparent hover:bg-gray-100 hover:border-gray-300' }}">
                 Show Admin List

@@ -7,7 +7,7 @@ from databases.queries import show_entire_faculty_table
 from databases.queries import validate_admin_password as verify_admin_credentials
 from databases.queries import update_admin_pass as update_admin_password_db
 from databases.queries import show_admin_list_fnc
-
+from databases.queries import check_faculty_id
 
 admin_bp = Blueprint('admin', __name__)
 
@@ -201,3 +201,51 @@ def pass_reset_admin():
 def show_admin_list():
     admin_list=show_admin_list_fnc()
     return render_template("admin_list.html", admin_list=admin_list)
+
+
+
+@admin_bp.route('/update_faculty', methods=["POST","GET"])
+@login_required
+def calling_update_faculty():
+    msg = "show form 1"
+    
+    if request.method == "POST":
+        faculty_id = request.form.get('faculty_id')
+        
+        if not faculty_id:
+            return render_template('update_faculty_details.html', error="Need to fill all the fields", msg=msg)
+        
+        # otherwise which means the user has filled the field 
+        validation_1= check_faculty_id(faculty_id)  # will recieve that bomblastic dictionary actually lol !! 
+        # now we will extract all the things from validation_1
+        
+        # example on how can I fetch it #
+        '''
+        
+        {
+            'id': 1,
+            'username': 'rahul_sdsf',
+            'name': 'Dr. Rahul Sharma',
+            'designation': 'Assistant Professor',
+            ...... like this 
+        }
+        
+        # Access them like this:
+            id = validation_1['id']
+            username = validation_1['username']
+            name = validation_1['name']
+            
+            
+            # Access like: row['name'], row['mobile_no'], row['email_id']  <---- importnnt to understand here how can i fetch
+            # If no matching row exists: returns None
+            # With cursor.fetchall(): returns a list of dicts [{...}, {...}] (or [] if empty)
+        '''
+        faculty_id = validation_1['id']
+        faculty_username = validation_1['username']
+        faculty_designation = validation_1['designation']
+        faculty_mobileNo = validation_1['mobile_no']
+        faculty_email = validation_1['email_id']
+        faculty_address = validation_1['address']
+        faculty_enrollmentNo = validation_1['enrollment_no']
+        print(faculty_id,faculty_username,faculty_designation,faculty_mobileNo,faculty_email,faculty_address,faculty_enrollmentNo)  # for my terminal verification for now 
+    return render_template('update_faculty_details.html', msg=msg)

@@ -155,3 +155,26 @@ def set_new_faculty_pass__(faculty_id, new_pass):
     finally:
         conn.close()
             
+            
+            
+            
+            
+def check_faculty_id(faculty_id):
+    conn=get_connection()
+    try:
+        with conn.cursor() as cursor:
+            sql = """  SELECT * FROM FACULTY WHERE id=%s; """
+            cursor.execute(sql,(faculty_id,))
+            return cursor.fetchone()  # will return in dictionary format , I already know this !! 
+            '''
+            [
+                {
+                    'id':12343,
+                    'username':...,
+                    'password':....,
+                }
+            ] 
+            '''
+    
+    finally:
+        conn.close()
