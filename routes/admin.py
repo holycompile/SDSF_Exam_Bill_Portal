@@ -240,12 +240,18 @@ def calling_update_faculty():
             # If no matching row exists: returns None
             # With cursor.fetchall(): returns a list of dicts [{...}, {...}] (or [] if empty)
         '''
-        faculty_id = validation_1['id']
-        faculty_username = validation_1['username']
-        faculty_designation = validation_1['designation']
-        faculty_mobileNo = validation_1['mobile_no']
-        faculty_email = validation_1['email_id']
-        faculty_address = validation_1['address']
-        faculty_enrollmentNo = validation_1['enrollment_no']
-        print(faculty_id,faculty_username,faculty_designation,faculty_mobileNo,faculty_email,faculty_address,faculty_enrollmentNo)  # for my terminal verification for now 
+        
+        #error handling for the faculty id 
+        if not validation_1:
+            return render_template('update_faculty_details.html', error="No such Faculty with this ID exists", msg=msg)
+            
+        else: 
+            faculty_id = validation_1['id']
+            faculty_username = validation_1['username']
+            faculty_designation = validation_1['designation']
+            faculty_mobileNo = validation_1['mobile_no']
+            faculty_email = validation_1['email_id']
+            faculty_address = validation_1['address']
+            faculty_enrollmentNo = validation_1['enrollment_no']
+            print(faculty_id,faculty_username,faculty_designation,faculty_mobileNo,faculty_email,faculty_address,faculty_enrollmentNo)  # for my terminal verification for now 
     return render_template('update_faculty_details.html', msg=msg)
