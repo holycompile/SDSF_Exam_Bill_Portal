@@ -281,7 +281,7 @@ def save_faculty_details():
         validation_2 = update_faculty_details(faculty_username,faculty_name,faculty_designation,faculty_mobileNo,faculty_email,faculty_address,faculty_enrollmentNo,faculty_id)
             
         if validation_2 == 0:
-            return render_template('update_faculty_details.html',msg2=msg2, error="Coudn't update the Details try once more ")
+            return render_template('update_faculty_details.html',error="Coudn't update the Details try once more ")
         
         #otherwise it means all is good and it has been updated 
         flash("The Faculty Credentials were updated successfully!!","success")
