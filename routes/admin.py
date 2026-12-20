@@ -8,6 +8,7 @@ from databases.queries import validate_admin_password as verify_admin_credential
 from databases.queries import update_admin_pass as update_admin_password_db
 from databases.queries import show_admin_list_fnc
 from databases.queries import check_faculty_id
+from databases.queries import update_faculty_details
 
 admin_bp = Blueprint('admin', __name__)
 
@@ -210,7 +211,7 @@ def calling_update_faculty():
     msg = "show form 1"
     
     if request.method == "POST":
-        faculty_id = request.form.get('faculty_id')
+        faculty_id = request.form.get('faculty_id').strip()
         
         if not faculty_id:
             return render_template('update_faculty_details.html', error="Need to fill all the fields", msg=msg)
@@ -248,10 +249,42 @@ def calling_update_faculty():
         else: 
             faculty_id = validation_1['id']
             faculty_username = validation_1['username']
+            faculty_name = validation_1['name']
             faculty_designation = validation_1['designation']
             faculty_mobileNo = validation_1['mobile_no']
             faculty_email = validation_1['email_id']
             faculty_address = validation_1['address']
             faculty_enrollmentNo = validation_1['enrollment_no']
-            print(faculty_id,faculty_username,faculty_designation,faculty_mobileNo,faculty_email,faculty_address,faculty_enrollmentNo)  # for my terminal verification for now 
+            # print(faculty_id,faculty_username,faculty_designation,faculty_mobileNo,faculty_email,faculty_address,faculty_enrollmentNo)  <---- # for my terminal verification for now ( backend -devs knows !! xdxd )
+            
+            
+            msg2="show form 2"
+            return render_template('update_faculty_details.html',faculty_id=faculty_id,faculty_username=faculty_username,faculty_name=faculty_name,faculty_designation=faculty_designation,faculty_mobileNo=faculty_mobileNo,faculty_email=faculty_email,faculty_address=faculty_address,faculty_enrollmentNo=faculty_enrollmentNo, msg2=msg2)
+    
+    
     return render_template('update_faculty_details.html', msg=msg)
+
+
+@admin_bp.route('/save_faculty_updates', methods=["POST","GET"])
+@login_required
+def save_faculty_details():
+    if request.method=="POST":
+        faculty_id = request.form.get('faculty_id').strip()
+        faculty_username = request.form.get('username').strip()
+        faculty_name = request.form.get('name').strip()
+        faculty_designation = request.form.get('designation').strip()
+        faculty_mobileNo = request.form.get('mobile_no').strip()
+        faculty_email = request.form.get('email').strip()
+        faculty_address = request.form.get('address').strip()
+        faculty_enrollmentNo = request.form.get('enrollment_no').strip()
+        
+        validation_2 = update_faculty_details(faculty_username,faculty_name,faculty_designation,faculty_mobileNo,faculty_email,faculty_address,faculty_enrollmentNo,faculty_id)
+            
+        if validation_2 == 0:
+            return render_template('update_faculty_details.html',msg2=msg2, error="Coudn't update the Details try once more ")
+        
+        #otherwise it means all is good and it has been updated 
+        flash("The Faculty Credentials were updated successfully!!","success")
+        return redirect(url_for('admin.admin_dashboard'))
+            
+    return render_template('update_faculty_details.html')

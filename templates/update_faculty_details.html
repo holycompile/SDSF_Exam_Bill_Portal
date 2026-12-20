@@ -26,4 +26,49 @@
 
 
 
+
+
+    {% if msg2 %}
+
+        <h1>Edit the Updates in the Section</h1>
+
+        <form action=" {{ url_for('admin.save_faculty_details') }} " method="POST">
+            <label for="faculty_id">Faculty ID: </label>
+            <input name="faculty_id" id="faculty_id" value="{{ faculty_id }}" readonly>
+            <br>
+            <label for="username">Faculty Username:</label>
+            <input type="text" name="username" id="username" value="{{ faculty_username }}">
+            <br>
+            <label for="name">Faculty Name:</label>
+            <input type="text" name="name" id="name" value="{{ faculty_name }}">
+            <br>
+            <label for="enrollment_no">Faculty Enrollment No:</label>
+            <input type="text" name="enrollment_no" id="enrollment_no" value="{{ faculty_enrollmentNo }}">
+            <br>
+            <label for="designation">Faculty Designation:</label>
+            <input type="text" name="designation" id="designation" value="{{ faculty_designation }}">
+            <br>
+            <label for="mobile_no">Faculty Mobile No:</label>
+            <input type="number" name="mobile_no" id="mobile_no" value="{{ faculty_mobileNo }}">
+            <br>
+            <label for="email">Faculty Mobile No:</label>
+            <input type="text" name="email" id="email" value="{{ faculty_email }}">
+            <br>
+            <label for="address">Faculty Mobile No:</label>
+            <input type="text" name="address" id="address" value="{{ faculty_address }}">
+            <br>
+            <input type="submit" value="Update Faculty Details">
+
+        </form>
+
+
+
+        {% if error %}
+            {{ error }}
+        {% endif %}
+
+    {%endif %}
+
+
+
 {% endblock %}

@@ -178,3 +178,17 @@ def check_faculty_id(faculty_id):
     
     finally:
         conn.close()
+        
+        
+def update_faculty_details(faculty_username,faculty_name,faculty_designation,faculty_mobileNo,faculty_email,faculty_address,faculty_enrollmentNo,faculty_id):
+    conn=get_connection()
+    
+    try:
+        with conn.cursor() as cursor:
+            sql=""" UPDATE FACULTY SET username=%s, name=%s, designation=%s, mobile_no=%s, email_id=%s, address=%s, enrollment_no=%s WHERE id=%s """
+            cursor.execute(sql,(faculty_username,faculty_name,faculty_designation,faculty_mobileNo,faculty_email,faculty_address,faculty_enrollmentNo,faculty_id))
+            conn.commit()
+            return cursor.rowcount
+    
+    finally:
+        conn.close()
