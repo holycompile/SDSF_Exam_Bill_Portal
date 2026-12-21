@@ -204,3 +204,5 @@ def get_faculty_details(faculty_id):
             return cursor.fetchone() # will return a SINGLE Dictionaries
     finally:
         conn.close()
+        
+        

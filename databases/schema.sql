@@ -20,8 +20,16 @@ create table if not exists faculty(
 );
 
 
-create table if not exists amount(
-	id int auto_increment primary key,
-    question_paper_amt int,
-    answer_books_amt int
+create table if not exists bank_and_course_details(
+    faculty_id int auto_increment primary key,
+    ac_no varchar(60) not null,
+    ifsc varchar(60) not null,
+    bank_name varchar(50) not null,
+    pan varchar(50) not null,
+    month varchar(20),
+    year varchar(20),
+    programme varchar(100),
+    branch varchar(50),
+    semester varchar(50),
+    subject varchar(50)
 );

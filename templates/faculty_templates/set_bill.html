@@ -5,7 +5,104 @@
 This is edit my bill form:
 
     <form>
-        <label for="name">Name:</label>
+        <label >Name:</label>
+        <input  value="{{ list['name'] }}" readonly>
+        <br>
+        <label>Designation: </label>
+        <input  value="{{ list['designation'] }}" readonly>
+        <br>
+        <label>Mobile No:</label>
+        <input value="{{ list['mobile_no'] }}" readonly>
+        <br>
+        <label>Email Id:</label>
+        <input value="{{ list['email_id'] }}" readonly>
+        <br>
+        <label>Address: </label>
+        <input value="{{ list['address']}}" readonly>
+        <br>
+        If any of the Above stated information is Incorrect please contact the Admin
+        <br>
+        <br>
+        <h1> Bank Account Details: </h1>
+        <label for="ac_no">Bank A/c. No:</label>
+        <input type="text" name="ac_no" id="ac_no" required>
+        <br>
+        <label for="ifsc">IFSC Code:</label>
+        <input type="text" name="ifsc" id="ifsc" required>
+        <br>
+        <label for="bank_name">Bank Name:</label>
+        <input type="text" name="bank_name" id="bank_name" required>
+        <br>
+        <label for="pan">PAN No:</label>
+        <input type="text" name="pan" id="pan" required>
+        <br>
+        <h1>Programme Details: </h1>
+        <br>
+        <label for="month">Month:</label>
+        <select name="month" id="month">
+            <option value="jan">JAN</option>
+            <option value="feb">FEB</option>
+            <option value="mar">MAR</option>
+            <option value="apr">APR</option>
+            <option value="may">MAY</option>
+            <option value="jun">JUN</option>
+            <option value="jul">JUL</option>
+            <option value="aug">AUG</option>
+            <option value="sep">SEP</option>
+            <option value="oct">OCT</option>
+            <option value="nov">NOV</option>
+            <option value="dec">DEC</option>
+        </select>
+        <br>
+        <label for="year">Year:</label>
+        <select name="year" id="year">
+            <option value="2024">2024</option>
+            <option value="2025">2025</option>
+            <option value="2026">2026</option>
+            <option value="2027">2027</option>
+            <option value="2028">2028</option>
+            <option value="2029">2029</option>
+            <option value="2030">2030</option>
+            <option value="2031">2031</option>
+            <option value="2032">2032</option>
+            <option value="2033">2033</option>
+            <option value="2034">2034</option>
+            <option value="2035">2035</option>
+        </select>
+        <br>
+        <label for="programme">PROGRAMME:</label>
+        <input type="text" name="programme" id="programme">
+        <br>
+        <label for="branch">BRANCH:</label>
+        <input type="text" name="branch" id="branch">
+        <br>
+        <label for="semester">Semester:</label>
+        <select name="semester" id="semester">
+            <option value="i">I</option>
+            <option value="ii">II</option>
+            <option value="iii">III</option>
+            <option value="iv">IV</option>
+            <option value="v">V</option>
+            <option value="vi">VI</option>
+            <option value="vii">VII</option>
+            <option value="viii">VIII</option>
+            <option value="ix">IX</option>
+            <option value="x">X</option>
+        </select>
+        <br>
+        <label for="subject">SUBJECT:</label>
+        <input type="text" name="subject" id="subject">
+        <br>
+        <label for="name_of_examination">Name of the examination: </label>
+        <select name="name_of_examination" id="name_of_examination">
+            <option value="mst_1">MST 1</option>
+            <option value="mst_2">MST 2</option>
+            <option value="mst_3">MST 3</option>
+            <option value="semester_end">Semester End Examinations</option>
+        </select>
+        <br>
+        <input type="submit" value="Update my Bank and Programme Details">
+
     </form>
 
 {% endblock %}
