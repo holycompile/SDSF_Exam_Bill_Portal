@@ -288,3 +288,11 @@ def save_faculty_details():
         return redirect(url_for('admin.admin_dashboard'))
             
     return render_template('update_faculty_details.html')
+
+
+
+
+@admin_bp.route('/allot_bill_amount')
+@login_required
+def allot_bill_amount():
+    return render_template('bill_amount.html')

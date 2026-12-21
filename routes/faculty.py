@@ -28,9 +28,12 @@ def faculty_login():
         username=request.form.get('username')
         password=request.form.get('password')
         
-        faculty_verify = validate_faculty(username,password)
+        faculty_verify = validate_faculty(username,password)   # Receives the single long dictionary !! 
         
         if faculty_verify:
+            
+            # creating the various sessions 
+            
             session['faculty_id']=faculty_verify['id']
             session['faculty_username']=faculty_verify['username']
             flash("Login Successfull")
@@ -45,7 +48,7 @@ def faculty_login():
 @login_required
 def faculty_dashboard():
     faculty_username = session.get('faculty_username')
-    flash_msg = get_flashed_messages(with_categories=True , category_filter=['success'])
+    flash_msg = get_flashed_messages(with_categories=True)
     return render_template('faculty_dashboard.html', faculty_username=faculty_username, flash_msg=flash_msg)
 
 
@@ -64,7 +67,7 @@ def faculty_logout():
 @faculty_bp.route('/change_username', methods=["POST","GET"])
 @login_required
 def change_faculty_username():
-    faculty_username= session.get('faculty_username')
+    faculty_username= session.get('faculty_username').strip()
     faculty_id = session.get('faculty_id')
     
     if request.method=="POST":
@@ -72,15 +75,16 @@ def change_faculty_username():
         new_username = request.form.get('new_username').strip()
         
         if current_username!=faculty_username:
-           msg_invalid_username = "Current username does not match the logged in session"
-           return render_template("/faculty_templates/change_username_form.html", msg_invalid_username=msg_invalid_username)
+           return render_template("/faculty_templates/change_username_form.html", error="Current username does not match the logged in session")
        
+        if current_username==new_username:
+            return render_template("/faculty_templates/change_username_form.html", error="Username repeated , make some other username")
        
         else: # which means all is fine 
-            update_faculty_username_ = update_faculty_username(faculty_id, new_username)
-            faculty_username= session.get('faculty_username')
+            update_faculty_username(faculty_id, new_username)
+            session['faculty_username'] = new_username
             flash("Username updated successfully!", "success")
-            return redirect(url_for('change_username_form.html'))
+            return redirect(url_for('faculty.faculty_dashboard'))
             
     return render_template("/faculty_templates/change_username_form.html")
 

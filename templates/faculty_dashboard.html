@@ -8,12 +8,14 @@
         </p>
     </div>
 
-    {% if flash_msgs %}
-        {% for category, msg in flash_msgs %}
+    {% if flash_msg %}
+        {% for category, msg in flash_msg %}
             <div class="px-3 py-2 border text-sm {% if category in ['danger', 'error'] %}bg-red-50 border-red-400 text-red-800{% else %}bg-green-50 border-green-500 text-green-800{% endif %}">
                 {{ msg }}
             </div>
         {% endfor %}
     {% endif %}
+
+
 </div>
 {% endblock %}

@@ -31,7 +31,7 @@ def validate_faculty(username, password):
             SELECT id, username, password FROM FACULTY WHERE username=%s and password=%s;
             """
             cursor.execute(sql,(username,password))
-            return cursor.fetchone()
+            return cursor.fetchone()  # the single dictionary !!
     finally:
         conn.close()
     
