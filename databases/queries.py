@@ -205,4 +205,17 @@ def get_faculty_details(faculty_id):
     finally:
         conn.close()
         
-        
+def insert_bank_and_course_details(faculty_id,ac_no,ifsc,bank_name,pan,month,year,programme,branch,semester,subject,name_of_examination):
+    conn=get_connection()
+    try:
+        with conn.cursor() as cursor:
+            sql=""" INSERT INTO bank_and_course_details
+                    (faculty_id,ac_no,ifsc,bank_name,pan,month,year,programme,branch,semester,subject,name_of_examination)
+                    VALUES
+                    (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                """
+            cursor.execute(sql,(faculty_id,ac_no,ifsc,bank_name,pan,month,year,programme,branch,semester,subject,name_of_examination))
+            conn.commit()
+            return cursor.lastrowid
+    finally:
+        conn.close()

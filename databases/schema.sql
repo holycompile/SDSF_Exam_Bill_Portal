@@ -31,5 +31,6 @@ create table if not exists bank_and_course_details(
     programme varchar(100),
     branch varchar(50),
     semester varchar(50),
-    subject varchar(50)
+    subject varchar(50),
+    name_of_examination varchar(50)
 );

@@ -4,7 +4,7 @@
 
 This is edit my bill form:
 
-    <form>
+    <form action="{{ url_for('faculty.edit_my_bill') }}" method="POST">
         <label >Name:</label>
         <input  value="{{ list['name'] }}" readonly>
         <br>
@@ -101,7 +101,7 @@ This is edit my bill form:
             <option value="semester_end">Semester End Examinations</option>
         </select>
         <br>
-        <input type="submit" value="Update my Bank and Programme Details">
+        <input type="submit" value="Insert my Bank and Programme Details">
 
     </form>
 
