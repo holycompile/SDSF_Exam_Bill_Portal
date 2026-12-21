@@ -18,3 +18,10 @@ create table if not exists faculty(
     created_at timestamp default current_timestamp
 
 );
+
+
+create table if not exists amount(
+	id int auto_increment primary key,
+    question_paper_amt int,
+    answer_books_amt int
+);

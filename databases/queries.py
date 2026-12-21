@@ -96,7 +96,7 @@ def show_admin_list_fnc():
                 """
             cursor.execute(sql,)
             return cursor.fetchall()
-            #returns the list of dictionary
+            #returns the LIST of dictionary
             """
                 [
                     {  'id': 1,
@@ -139,7 +139,7 @@ def validate_faculty_prev_pass(faculty_id,prev_pass):
         with conn.cursor() as cursor:
             sql = """ SELECT * FROM FACULTY WHERE id=%s and password=%s; """
             cursor.execute(sql,(faculty_id,prev_pass))
-            return cursor.fetchone()  # will return the unified dictionary
+            return cursor.fetchone()  # will return the Single dictionary
     finally:
         conn.close()
         
@@ -165,7 +165,7 @@ def check_faculty_id(faculty_id):
         with conn.cursor() as cursor:
             sql = """  SELECT * FROM FACULTY WHERE id=%s; """
             cursor.execute(sql,(faculty_id,))
-            return cursor.fetchone()  # will return in dictionary format , I already know this !! 
+            return cursor.fetchone()  # will return in Single dictionary format , I already know this !! 
             '''
             [
                 {
@@ -190,5 +190,17 @@ def update_faculty_details(faculty_username,faculty_name,faculty_designation,fac
             conn.commit()
             return cursor.rowcount
     
+    finally:
+        conn.close()
+        
+        
+        
+def get_faculty_id_names():
+    conn=get_connection()
+    try:
+        with conn.cursor() as cursor:
+            sql=""" SELECT id, name from FACULTY; """
+            cursor.execute(sql,)
+            return cursor.fetchall() # will return a LIST of Dictionaries
     finally:
         conn.close()

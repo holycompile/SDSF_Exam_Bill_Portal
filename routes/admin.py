@@ -9,7 +9,7 @@ from databases.queries import update_admin_pass as update_admin_password_db
 from databases.queries import show_admin_list_fnc
 from databases.queries import check_faculty_id
 from databases.queries import update_faculty_details
-
+from databases.queries import get_faculty_id_names
 admin_bp = Blueprint('admin', __name__)
 
 
@@ -292,7 +292,4 @@ def save_faculty_details():
 
 
 
-@admin_bp.route('/allot_bill_amount')
-@login_required
-def allot_bill_amount():
-    return render_template('bill_amount.html')
+
