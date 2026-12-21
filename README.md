@@ -14,8 +14,8 @@ This project implements the Flask Blueprint backend, Jinja2 master-frame templat
 
 ---
 
-**Lead Developer & Architect:** Joyobrata Das ([@holycompile](https://github.com/holycompile))  
-**UI help :** gemini!    
+**Lead Backend Developer :** Joyobrata Das ([@holycompile](https://github.com/holycompile))  
+**UI frontend :** gemini!    
 **Organization:** School of Data Science and Forecasting, Devi Ahilya Vishwavidyalaya, Indore    
 **Project:** SDSF Exam Bill Portal  
 
