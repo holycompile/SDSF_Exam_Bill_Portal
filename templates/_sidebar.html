@@ -9,9 +9,9 @@
                class="block px-3 py-2 text-sm font-medium border {{ 'bg-slate-800 text-white border-slate-800' if ep == 'admin.admin_dashboard' else 'text-gray-800 border-transparent hover:bg-gray-100 hover:border-gray-300' }}">
                 Admin Dashboard
             </a>
-            <a href="{{ url_for('admin.allot_bill_amount')}}"
+            <a href=""
                class="block px-3 py-2 text-sm font-medium border {{ 'bg-slate-800 text-white border-slate-800' if ep == 'admin.show_admin_list' else 'text-gray-800 border-transparent hover:bg-gray-100 hover:border-gray-300' }}">
-                Allot Bill Amount
+                See Bills
             </a>
             <a href="{{ url_for('admin.register_faculty') }}"
                class="block px-3 py-2 text-sm font-medium border {{ 'bg-slate-800 text-white border-slate-800' if ep == 'admin.register_faculty' else 'text-gray-800 border-transparent hover:bg-gray-100 hover:border-gray-300' }}">
@@ -51,7 +51,7 @@
                class="block px-3 py-2 text-sm font-medium border {{ 'bg-slate-800 text-white border-slate-800' if ep == 'faculty.faculty_dashboard' else 'text-gray-800 border-transparent hover:bg-gray-100 hover:border-gray-300' }}">
                 Faculty Dashboard
             </a>
-            <a href=""
+            <a href="{{ url_for('faculty.edit_my_bill') }}"
                class="block px-3 py-2 text-sm font-medium border {{ 'bg-slate-800 text-white border-slate-800' if ep in ['faculty.change_faculty_password', 'faculty.set_new_faculty_pass'] else 'text-gray-800 border-transparent hover:bg-gray-100 hover:border-gray-300' }}">
                 My Bill
             </a>

@@ -195,12 +195,12 @@ def update_faculty_details(faculty_username,faculty_name,faculty_designation,fac
         
         
         
-def get_faculty_id_names():
+def get_faculty_details(faculty_id):
     conn=get_connection()
     try:
         with conn.cursor() as cursor:
-            sql=""" SELECT id, name from FACULTY; """
-            cursor.execute(sql,)
-            return cursor.fetchall() # will return a LIST of Dictionaries
+            sql=""" SELECT username, name,designation, mobile_no,email_id,address,enrollment_no from FACULTY WHERE id=%s ; """
+            cursor.execute(sql,(faculty_id))
+            return cursor.fetchone() # will return a SINGLE Dictionaries
     finally:
         conn.close()

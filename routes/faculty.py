@@ -4,6 +4,7 @@ from databases.queries import validate_faculty
 from databases.queries import update_faculty_username
 from databases.queries import validate_faculty_prev_pass
 from databases.queries import set_new_faculty_pass__
+from databases.queries import get_faculty_details
 
 faculty_bp = Blueprint('faculty', __name__)
 
@@ -156,3 +157,19 @@ def set_new_faculty_pass():
         flash("Password updated successfuly!!", "success")
         return redirect(url_for('faculty.faculty_dashboard'))
     return render_template('/faculty_templates/set_new_pass_form.html', flash_msgs=flash_msgs)
+
+
+@faculty_bp.route('/see_my_bill')
+@login_required
+def edit_my_bill():
+    faculty_id=session.get('faculty_id')
+    list = get_faculty_details(faculty_id)
+    '''
+    name = detail_list['name']
+    designation = detail_list['designation']
+    mobile_no = detail_list['mobile_no']
+    email_id = detail_list['email_id']
+    address = detail_list['address']
+    print("Details ----->>>> ",name,designation,mobile_no,email_id,address)
+    '''
+    return render_template("/faculty_templates/set_bill.html",list=list)
