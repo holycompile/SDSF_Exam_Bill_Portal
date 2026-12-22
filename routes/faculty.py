@@ -5,9 +5,10 @@ from databases.queries import update_faculty_username
 from databases.queries import validate_faculty_prev_pass
 from databases.queries import set_new_faculty_pass__
 from databases.queries import get_faculty_details
-from databases.queries import insert_bank_details
-from databases.queries import get_bank_details
-from databases.queries import update_bank_details
+from databases.queries import fetch_bank_details
+from databases.queries import insert_bank_details as insert_bank_details_db
+
+
 
 faculty_bp = Blueprint('faculty', __name__)
 
@@ -161,10 +162,6 @@ def set_new_faculty_pass():
         return redirect(url_for('faculty.faculty_dashboard'))
     return render_template('/faculty_templates/set_new_pass_form.html', flash_msgs=flash_msgs)
 
-
-@faculty_bp.route('/see_my_bill', methods=["GET","POST"])
-@login_required
-def edit_my_bill():
     msg1="show_form_1"
     faculty_id=session.get('faculty_id')
     list = get_faculty_details(faculty_id)
@@ -179,36 +176,40 @@ def edit_my_bill():
     if request.method =="POST":
         ac_no = request.form.get('ac_no').strip()
         ifsc = request.form.get('ifsc').strip()
-        bank_name = request.form.get('bank_name').strip()
-        pan = request.form.get('pan').strip()
-        validation = insert_bank_details(faculty_id,ac_no,ifsc,bank_name,pan,month,year,programme,branch,semester,subject,name_of_examination)
-        # once submitted there is no need for the faculty user to show the section again in _sidebar.html
-        if validation:
-            session['bank_and_programme_details_KEY']=True
-        flash("Your Bank Deatils has been submitted successfully, In Case you want to update them later you can do so from the (Update Bank Details)","success")
-        return redirect(url_for('faculty.faculty_dashboard'))
-    return render_template("/faculty_templates/bank_details_form.html",list=list,msg1=msg1)
-
-
+        bank
 @faculty_bp.route('/update_bank_details')
 @login_required
 def update_bank_details():
-    msg2="show_form_2"
+    # 1st we will fetch if any details are already updated or not 
+    faculty_id=session.get('faculty_id')
+    bank_data = fetch_bank_details(faculty_id)  # receives the SINGLE LIST dictionary
+    if not bank_data :
+        flash("You need to update your bank details here ","info")
+    else:
+        flash("Your Bank details were already updated, you can re-update them here", "info")
+    return redirect(url_for('faculty.showing_bank_details_form'))
+
+@faculty_bp.route('/show_bank_details_form')
+@login_required
+def showing_bank_details_form():
+    faculty_id=session.get('faculty_id')
+    flash_msg=get_flashed_messages(with_categories=True)
+    bank_data = fetch_bank_details(faculty_id)  # receives the SINGLE LIST dictionary
+    return render_template('faculty_templates/bank_details_form.html',flash_msg=flash_msg, bank_data=bank_data)
+
+
+@faculty_bp.route('/insert_bank_details', methods=["GET","POST"])
+@login_required
+def insert_bank_details():
     faculty_id = session.get('faculty_id')
-    list= get_bank_details(faculty_id)  # gets the SINGLE List dictionary
-    ''' <-- backend checking
-    ac_no=list['ac_no']
-    ifsc=list['ifsc']
-    bank_name=list['bank_name']
-    pan = list['pan']
-    '''
-    
-    if request.method =="POST":
-        ac_no = request.form.get('ac_no').strip()
-        ifsc = request.form.get('ifsc').strip()
-        bank_name = request.form.get('bank_name').strip()
-        pan = request.form.get('pan').strip()
-        update_bank_details(ac_no,ifsc,bank_name,pan.faculty_id)
-        flash("Your Bank Deatails were Updated Successfully ","success")
+    if request.method=="POST":
+        acno = request.form.get('acno', '').strip()
+        ifsc = request.form.get('ifsc', '').strip()
+        bank_name = request.form.get('bank_name', '').strip()
+        pan = request.form.get('pan', '').strip()
+        validation = insert_bank_details_db(faculty_id,acno,ifsc,bank_name,pan)
+        if not validation:
+            return render_template('faculty_templates/bank_details_form.html', error="Coudnt insert into database")
+        flash("Bank Details was updated Successfully!! ","success")
         return redirect(url_for('faculty.faculty_dashboard'))
-    return render_template('/faculty_templates/bank_details_form.html',msg2=msg2,list=list)
+    return render_template('faculty_templates/bank_details_form.html')

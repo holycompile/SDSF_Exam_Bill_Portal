@@ -204,44 +204,42 @@ def get_faculty_details(faculty_id):
             return cursor.fetchone() # will return a SINGLE Dictionaries
     finally:
         conn.close()
-        
-def insert_bank_details(faculty_id,ac_no,ifsc,bank_name,pan):
+  
+  
+def fetch_bank_details(id):
     conn=get_connection()
     try:
         with conn.cursor() as cursor:
-            sql=""" INSERT INTO bank_details
-                    (faculty_id,ac_no,ifsc,bank_name,pan)
-                    VALUES
-                    (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
-                """
-            cursor.execute(sql,(faculty_id,ac_no,ifsc,bank_name,pan))
-            conn.commit()
-            return cursor.lastrowid
-    finally:
-        conn.close()
-        
-def get_bank_details(id):
-    conn=get_connection()
-    try:
-        with conn.cursor() as cursor:
-            sql="""
-                SELECT ac_no,ifsc,bank_name,pan FROM bank_details WHERE faculty_id=%s;
-                """
+            sql=""" SELECT * from bank_details where faculty_id=%s; """
             cursor.execute(sql,(id))
-            return cursor.fetchone()  # get the SINGLE List dictionary
+            return cursor.fetchone()  # return the SINGLE list of Dictionary
     finally:
         conn.close()
-        
-def update_bank_details(id,ac_no,ifsc,bank_name,pan):
+
+
+
+      
+
+def insert_bank_details(faculty_id,acno,ifsc,bank_name,pan):
     conn=get_connection()
     try:
         with conn.cursor() as cursor:
             sql="""
-                update bank_details set ac_no=%s, ifsc=%s, bank_name=%s, pan=%s where id=%s
+                INSERT INTO bank_details (faculty_id, ac_no, ifsc, bank_name, pan)
+                VALUES (%s, %s, %s, %s, %s)
+                ON DUPLICATE KEY UPDATE
+                    ac_no = VALUES(ac_no),
+                    ifsc = VALUES(ifsc),
+                    bank_name = VALUES(bank_name),
+                    pan = VALUES(pan);
             """
-            cursor.execute(sql,(ac_no,ifsc,bank_name,pan,id))
+            cursor.execute(sql,(faculty_id,acno,ifsc,bank_name,pan))
             conn.commit()
             return cursor.rowcount
+            
+    
     finally:
         conn.close()
+        
+
             

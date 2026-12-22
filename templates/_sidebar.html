@@ -51,14 +51,8 @@
                class="block px-3 py-2 text-sm font-medium border {{ 'bg-slate-800 text-white border-slate-800' if ep == 'faculty.faculty_dashboard' else 'text-gray-800 border-transparent hover:bg-gray-100 hover:border-gray-300' }}">
                 Faculty Dashboard
             </a>
-            {% if not session.get('bank_and_programme_details_KEY') %}
-                    <a href="{{ url_for('faculty.edit_my_bill') }}"
-                    class="block px-3 py-2 text-sm font-medium border {{ 'bg-slate-800 text-white border-slate-800' if ep in ['faculty.edit_my_bill', 'faculty.edit_my_bill'] else 'text-gray-800 border-transparent hover:bg-gray-100 hover:border-gray-300' }}">
-                        Insert Bank Details
-                    </a>
-            {%endif %}
 
-            <a href=""
+            <a href="{{ url_for('faculty.update_bank_details')}}"
                     class="block px-3 py-2 text-sm font-medium border {{ 'bg-slate-800 text-white border-slate-800' if ep in ['faculty.edit_my_bill', 'faculty.edit_my_bill'] else 'text-gray-800 border-transparent hover:bg-gray-100 hover:border-gray-300' }}">
                         Update Bank Details
             </a>

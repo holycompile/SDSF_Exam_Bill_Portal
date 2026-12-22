@@ -2,67 +2,49 @@
 
 {% block body %}
 
-This is edit my bill form:
-    {% if msg1 %}
-        <form action="{{ url_for('faculty.edit_my_bill') }}" method="POST">
-            <label >Name:</label>
-            <input  value="{{ list['name'] }}" readonly>
-            <br>
-            <label>Designation: </label>
-            <input  value="{{ list['designation'] }}" readonly>
-            <br>
-            <label>Mobile No:</label>
-            <input value="{{ list['mobile_no'] }}" readonly>
-            <br>
-            <label>Email Id:</label>
-            <input value="{{ list['email_id'] }}" readonly>
-            <br>
-            <label>Address: </label>
-            <input value="{{ list['address']}}" readonly>
-            <br>
-            If any of the Above stated information is Incorrect please contact the Admin
-            <br>
-            <br>
-            <h1> Bank Account Details: </h1>
-            <label for="ac_no">Bank A/c. No:</label>
-            <input type="text" name="ac_no" id="ac_no" required>
-            <br>
-            <label for="ifsc">IFSC Code:</label>
-            <input type="text" name="ifsc" id="ifsc" required>
-            <br>
-            <label for="bank_name">Bank Name:</label>
-            <input type="text" name="bank_name" id="bank_name" required>
-            <br>
-            <label for="pan">PAN No:</label>
-            <input type="text" name="pan" id="pan" required>
-            <br>
-            
-            <input type="submit" value="Insert my Bank and Programme Details">
+This is the bank details form:
 
-        </form>
-    {%endif %}
+    {% if flash_msg %}
+        {% for category, msg in flash_msg %}
+            {{msg}}
+        {%endfor %}
 
-
-
-    
-    {% if msg2 %}
-
-        <form action="{{ url_for('faculty.update_bank_details') }}" action="POST">
-            <label for="ac_no">Bank A/c. No:</label>
-            <input type="text" name="ac_no" id="ac_no" value="{{ list['ac_no']}}" required>
-            <br>
-            <label for="ifsc">IFSC Code:</label>
-            <input type="text" name="ifsc" id="ifsc" value="{{ list['ifsc']}}" required>
-            <br>
-            <label for="bank_name">Bank Name:</label>
-            <input type="text" name="bank_name" id="bank_name" value="{{ list['bank_name']}}" required>
-            <br>
-            <label for="pan">PAN No:</label>
-            <input type="text" name="pan" id="pan" value="{{ list['pan']}}" required>
-            <br>
-            
-            <input type="submit" value="Insert my Bank and Programme Details">
-        </form>
     {% endif %}
+
+
+    {% if error %}
+        {{ error }}
+    {% endif %}
+
+
+
+    <!-- Although no need of this to be honest -->
+     <!-- 
+            if flash_msg 
+                 for category, info in flash_msg 
+                    info
+                endfor 
+
+            endif 
+      -->
+    <form action="{{ url_for('faculty.insert_bank_details') }}" method="POST">
+        <label for="acno">Bank A/C No: </label>
+        <input type="text" name="acno" id="acno" value="{{ bank_data['ac_no'] }}" required>
+        <br>
+
+        <label for="ifsc">IFSC Code: </label>
+        <input type="text" name="ifsc" id="ifsc" value="{{ bank_data['ifsc'] }}" required>
+        <br>
+
+        <label for="bank_name">Bank Name: </label>
+        <input type="text" name="bank_name" id="bank_name" value="{{ bank_data['bank_name'] }}" required>
+        <br>
+
+        <label for="pan">PAN No: </label>
+        <input type="text" name="pan" id="pan" value="{{ bank_data['pan'] }}" required>
+        <br>
+        <input type="submit" value="Update my Details">
+    </form>
+
 
 {% endblock %}
