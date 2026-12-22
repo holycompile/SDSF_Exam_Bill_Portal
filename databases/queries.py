@@ -205,17 +205,43 @@ def get_faculty_details(faculty_id):
     finally:
         conn.close()
         
-def insert_bank_and_course_details(faculty_id,ac_no,ifsc,bank_name,pan,month,year,programme,branch,semester,subject,name_of_examination):
+def insert_bank_details(faculty_id,ac_no,ifsc,bank_name,pan):
     conn=get_connection()
     try:
         with conn.cursor() as cursor:
-            sql=""" INSERT INTO bank_and_course_details
-                    (faculty_id,ac_no,ifsc,bank_name,pan,month,year,programme,branch,semester,subject,name_of_examination)
+            sql=""" INSERT INTO bank_details
+                    (faculty_id,ac_no,ifsc,bank_name,pan)
                     VALUES
                     (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
                 """
-            cursor.execute(sql,(faculty_id,ac_no,ifsc,bank_name,pan,month,year,programme,branch,semester,subject,name_of_examination))
+            cursor.execute(sql,(faculty_id,ac_no,ifsc,bank_name,pan))
             conn.commit()
             return cursor.lastrowid
     finally:
         conn.close()
+        
+def get_bank_details(id):
+    conn=get_connection()
+    try:
+        with conn.cursor() as cursor:
+            sql="""
+                SELECT ac_no,ifsc,bank_name,pan FROM bank_details WHERE faculty_id=%s;
+                """
+            cursor.execute(sql,(id))
+            return cursor.fetchone()  # get the SINGLE List dictionary
+    finally:
+        conn.close()
+        
+def update_bank_details(id,ac_no,ifsc,bank_name,pan):
+    conn=get_connection()
+    try:
+        with conn.cursor() as cursor:
+            sql="""
+                update bank_details set ac_no=%s, ifsc=%s, bank_name=%s, pan=%s where id=%s
+            """
+            cursor.execute(sql,(ac_no,ifsc,bank_name,pan,id))
+            conn.commit()
+            return cursor.rowcount
+    finally:
+        conn.close()
+            

@@ -53,10 +53,16 @@
             </a>
             {% if not session.get('bank_and_programme_details_KEY') %}
                     <a href="{{ url_for('faculty.edit_my_bill') }}"
-                    class="block px-3 py-2 text-sm font-medium border {{ 'bg-slate-800 text-white border-slate-800' if ep in ['faculty.change_faculty_password', 'faculty.set_new_faculty_pass'] else 'text-gray-800 border-transparent hover:bg-gray-100 hover:border-gray-300' }}">
-                        Insert Bank and Programme Details
+                    class="block px-3 py-2 text-sm font-medium border {{ 'bg-slate-800 text-white border-slate-800' if ep in ['faculty.edit_my_bill', 'faculty.edit_my_bill'] else 'text-gray-800 border-transparent hover:bg-gray-100 hover:border-gray-300' }}">
+                        Insert Bank Details
                     </a>
             {%endif %}
+
+            <a href=""
+                    class="block px-3 py-2 text-sm font-medium border {{ 'bg-slate-800 text-white border-slate-800' if ep in ['faculty.edit_my_bill', 'faculty.edit_my_bill'] else 'text-gray-800 border-transparent hover:bg-gray-100 hover:border-gray-300' }}">
+                        Update Bank Details
+            </a>
+
             <a href="{{ url_for('faculty.change_faculty_username') }}"
                class="block px-3 py-2 text-sm font-medium border {{ 'bg-slate-800 text-white border-slate-800' if ep == 'faculty.change_faculty_username' else 'text-gray-800 border-transparent hover:bg-gray-100 hover:border-gray-300' }}">
                 Change Username

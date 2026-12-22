@@ -5,8 +5,9 @@ from databases.queries import update_faculty_username
 from databases.queries import validate_faculty_prev_pass
 from databases.queries import set_new_faculty_pass__
 from databases.queries import get_faculty_details
-from databases.queries import insert_bank_and_course_details
-
+from databases.queries import insert_bank_details
+from databases.queries import get_bank_details
+from databases.queries import update_bank_details
 
 faculty_bp = Blueprint('faculty', __name__)
 
@@ -164,6 +165,7 @@ def set_new_faculty_pass():
 @faculty_bp.route('/see_my_bill', methods=["GET","POST"])
 @login_required
 def edit_my_bill():
+    msg1="show_form_1"
     faculty_id=session.get('faculty_id')
     list = get_faculty_details(faculty_id)
     '''
@@ -179,17 +181,34 @@ def edit_my_bill():
         ifsc = request.form.get('ifsc').strip()
         bank_name = request.form.get('bank_name').strip()
         pan = request.form.get('pan').strip()
-        month = request.form.get('month').strip()
-        year = request.form.get('year').strip()
-        programme = request.form.get('programme').strip()
-        branch = request.form.get('branch').strip()
-        semester = request.form.get('semester').strip()
-        subject = request.form.get('subject').strip()
-        name_of_examination = request.form.get('name_of_examination').strip()
-        validation = insert_bank_and_course_details(faculty_id,ac_no,ifsc,bank_name,pan,month,year,programme,branch,semester,subject,name_of_examination)
+        validation = insert_bank_details(faculty_id,ac_no,ifsc,bank_name,pan,month,year,programme,branch,semester,subject,name_of_examination)
         # once submitted there is no need for the faculty user to show the section again in _sidebar.html
         if validation:
             session['bank_and_programme_details_KEY']=True
-        flash("Your Bank and Programme Deatils has been submitted successfully, Please go and fill the rest details to generate your bill","success")
+        flash("Your Bank Deatils has been submitted successfully, In Case you want to update them later you can do so from the (Update Bank Details)","success")
         return redirect(url_for('faculty.faculty_dashboard'))
-    return render_template("/faculty_templates/set_bill.html",list=list)
+    return render_template("/faculty_templates/bank_details_form.html",list=list,msg1=msg1)
+
+
+@faculty_bp.route('/update_bank_details')
+@login_required
+def update_bank_details():
+    msg2="show_form_2"
+    faculty_id = session.get('faculty_id')
+    list= get_bank_details(faculty_id)  # gets the SINGLE List dictionary
+    ''' <-- backend checking
+    ac_no=list['ac_no']
+    ifsc=list['ifsc']
+    bank_name=list['bank_name']
+    pan = list['pan']
+    '''
+    
+    if request.method =="POST":
+        ac_no = request.form.get('ac_no').strip()
+        ifsc = request.form.get('ifsc').strip()
+        bank_name = request.form.get('bank_name').strip()
+        pan = request.form.get('pan').strip()
+        update_bank_details(ac_no,ifsc,bank_name,pan.faculty_id)
+        flash("Your Bank Deatails were Updated Successfully ","success")
+        return redirect(url_for('faculty.faculty_dashboard'))
+    return render_template('/faculty_templates/bank_details_form.html',msg2=msg2,list=list)
