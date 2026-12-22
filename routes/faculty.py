@@ -184,9 +184,11 @@ def update_bank_details():
     faculty_id=session.get('faculty_id')
     bank_data = fetch_bank_details(faculty_id)  # receives the SINGLE LIST dictionary
     if not bank_data :
-        flash("You need to update your bank details here ","info")
+        session['button_KEY']="Show insert button"
+        flash("You need to INSERT your bank details here ","info")
     else:
-        flash("Your Bank details were already updated, you can re-update them here", "info")
+        session['button_KEY']="Show update button"
+        flash("YOUR BANK DETAILS ARE ALREADY THERE, you can UPDATE them here", "info")
     return redirect(url_for('faculty.showing_bank_details_form'))
 
 @faculty_bp.route('/show_bank_details_form')
@@ -195,7 +197,8 @@ def showing_bank_details_form():
     faculty_id=session.get('faculty_id')
     flash_msg=get_flashed_messages(with_categories=True)
     bank_data = fetch_bank_details(faculty_id)  # receives the SINGLE LIST dictionary
-    return render_template('faculty_templates/bank_details_form.html',flash_msg=flash_msg, bank_data=bank_data)
+    KEY_optimizer=session.get('button_KEY')
+    return render_template('faculty_templates/bank_details_form.html',flash_msg=flash_msg, bank_data=bank_data,KEY_optimizer=KEY_optimizer)
 
 
 @faculty_bp.route('/insert_bank_details', methods=["GET","POST"])
@@ -218,4 +221,10 @@ def insert_bank_details():
 @faculty_bp.route('/my_bill')
 @login_required
 def my_bill():
+    faculty_id=session.get('faculty_id')
+    basic_details = get_faculty_details(faculty_id)
+    bank_details = fetch_bank_details(faculty_id)
+    
+    if not bank_details:
+        return render_template('faculty_templates/my_bill.html', error="Please update your BANK DETAILS before")
     return render_template('faculty_templates/my_bill.html')
