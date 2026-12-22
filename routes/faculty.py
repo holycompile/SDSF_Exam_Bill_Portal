@@ -222,9 +222,9 @@ def insert_bank_details():
 @login_required
 def my_bill():
     faculty_id=session.get('faculty_id')
-    basic_details = get_faculty_details(faculty_id)
-    bank_details = fetch_bank_details(faculty_id)
+    basic_details = get_faculty_details(faculty_id)  # will return a SINGLE Dictionary
+    bank_details = fetch_bank_details(faculty_id)    # return the SINGLE list of Dictionary
     
     if not bank_details:
         return render_template('faculty_templates/my_bill.html', error="Please update your BANK DETAILS before")
-    return render_template('faculty_templates/my_bill.html')
+    return render_template('faculty_templates/my_bill.html',basic_details=basic_details, bank_details=bank_details)
