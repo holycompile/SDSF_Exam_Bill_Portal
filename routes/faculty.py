@@ -213,3 +213,9 @@ def insert_bank_details():
         flash("Bank Details was updated Successfully!! ","success")
         return redirect(url_for('faculty.faculty_dashboard'))
     return render_template('faculty_templates/bank_details_form.html')
+
+
+@faculty_bp.route('/my_bill')
+@login_required
+def my_bill():
+    return render_template('faculty_templates/my_bill.html')

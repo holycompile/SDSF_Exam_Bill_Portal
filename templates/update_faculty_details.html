@@ -1,74 +1,99 @@
 {% extends 'master_frame.html' %}
 
 {% block body %}
+<div class="max-w-2xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <div class="bg-white border border-gray-300 px-5 py-3">
+        <h1 class="text-lg font-bold text-gray-900">Faculty Update Page</h1>
+        <p class="text-xs text-gray-600 mt-0.5">Authorized only under Admin</p>
+    </div>
 
-<h1> Faculty Update Page: ( Authorised only under Admin ) </h1>
+    {% if msg %}
+        <div class="max-w-md bg-white border border-gray-400 p-6">
+            <div class="mb-4 border-b border-gray-300 pb-3">
+                <h2 class="text-base font-bold text-gray-900">Step 1: Find Faculty by ID</h2>
+                <p class="text-sm text-gray-600 mt-1">State the Faculty ID to load existing details.</p>
+            </div>
 
+            {% if error %}
+                <div class="mb-4 px-3 py-2 bg-red-50 border border-red-400 text-red-800 text-sm">
+                    {{ error }}
+                </div>
+            {% endif %}
 
-    
-
-    {% if msg  %}
-
-        Form 1 , State the Faculty ID: 
-        
-        <form action="{{ url_for('admin.calling_update_faculty')  }}" method="POST">
-            <label for="faculty_id">Faculty ID:</label>
-            <input type="number" name="faculty_id" id="faculty_id">
-            <br>
-            <input type="submit" value="Search">
-        </form>
-
-        {% if error %}
-            {{ error }}
-        {% endif %}
-
+            <form action="{{ url_for('admin.calling_update_faculty') }}" method="POST" class="space-y-4">
+                <div>
+                    <label for="faculty_id" class="block text-sm font-medium text-gray-800 mb-1">Faculty ID</label>
+                    <input type="number" name="faculty_id" id="faculty_id" placeholder="Enter Faculty ID"
+                           class="w-full px-3 py-2 text-sm text-gray-900 bg-white border border-gray-400 focus:outline-none focus:border-slate-800">
+                </div>
+                <button type="submit"
+                        class="px-5 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium cursor-pointer">
+                    Search
+                </button>
+            </form>
+        </div>
     {% endif %}
 
-
-
-
-
     {% if msg2 %}
+        <div class="max-w-xl bg-white border border-gray-400 p-6">
+            <div class="mb-5 border-b border-gray-300 pb-3">
+                <h2 class="text-base font-bold text-gray-900">Step 2: Edit Faculty Details</h2>
+                <p class="text-sm text-gray-600 mt-1">Update the required fields and save changes.</p>
+            </div>
 
-        <h1>Edit the Updates in the Section</h1>
+            {% if error %}
+                <div class="mb-4 px-3 py-2 bg-red-50 border border-red-400 text-red-800 text-sm">
+                    {{ error }}
+                </div>
+            {% endif %}
 
-        <form action=" {{ url_for('admin.save_faculty_details') }} " method="POST">
-            <label for="faculty_id">Faculty ID: </label>
-            <input name="faculty_id" id="faculty_id" value="{{ faculty_id }}" readonly>
-            <br>
-            <label for="username">Faculty Username:</label>
-            <input type="text" name="username" id="username" value="{{ faculty_username }}">
-            <br>
-            <label for="name">Faculty Name:</label>
-            <input type="text" name="name" id="name" value="{{ faculty_name }}">
-            <br>
-            <label for="enrollment_no">Faculty Enrollment No:</label>
-            <input type="text" name="enrollment_no" id="enrollment_no" value="{{ faculty_enrollmentNo }}">
-            <br>
-            <label for="designation">Faculty Designation:</label>
-            <input type="text" name="designation" id="designation" value="{{ faculty_designation }}">
-            <br>
-            <label for="mobile_no">Faculty Mobile No:</label>
-            <input type="number" name="mobile_no" id="mobile_no" value="{{ faculty_mobileNo }}">
-            <br>
-            <label for="email">Faculty Mobile No:</label>
-            <input type="text" name="email" id="email" value="{{ faculty_email }}">
-            <br>
-            <label for="address">Faculty Mobile No:</label>
-            <input type="text" name="address" id="address" value="{{ faculty_address }}">
-            <br>
-            <input type="submit" value="Update Faculty Details">
-
-        </form>
-
-
-
-        {% if error %}
-            {{ error }}
-        {% endif %}
-
-    {%endif %}
-
-
-
+            <form action="{{ url_for('admin.save_faculty_details') }}" method="POST" class="space-y-4">
+                <div>
+                    <label for="faculty_id" class="block text-sm font-medium text-gray-800 mb-1">Faculty ID</label>
+                    <input type="text" name="faculty_id" id="faculty_id" value="{{ faculty_id }}" readonly
+                           class="w-full px-3 py-2 text-sm text-gray-700 bg-gray-100 border border-gray-400 cursor-not-allowed">
+                </div>
+                <div>
+                    <label for="username" class="block text-sm font-medium text-gray-800 mb-1">Faculty Username</label>
+                    <input type="text" name="username" id="username" value="{{ faculty_username or '' }}"
+                           class="w-full px-3 py-2 text-sm text-gray-900 bg-white border border-gray-400 focus:outline-none focus:border-slate-800">
+                </div>
+                <div>
+                    <label for="name" class="block text-sm font-medium text-gray-800 mb-1">Faculty Name</label>
+                    <input type="text" name="name" id="name" value="{{ faculty_name or '' }}"
+                           class="w-full px-3 py-2 text-sm text-gray-900 bg-white border border-gray-400 focus:outline-none focus:border-slate-800">
+                </div>
+                <div>
+                    <label for="enrollment_no" class="block text-sm font-medium text-gray-800 mb-1">Faculty Enrollment No</label>
+                    <input type="text" name="enrollment_no" id="enrollment_no" value="{{ faculty_enrollmentNo or '' }}"
+                           class="w-full px-3 py-2 text-sm text-gray-900 bg-white border border-gray-400 focus:outline-none focus:border-slate-800">
+                </div>
+                <div>
+                    <label for="designation" class="block text-sm font-medium text-gray-800 mb-1">Faculty Designation</label>
+                    <input type="text" name="designation" id="designation" value="{{ faculty_designation or '' }}"
+                           class="w-full px-3 py-2 text-sm text-gray-900 bg-white border border-gray-400 focus:outline-none focus:border-slate-800">
+                </div>
+                <div>
+                    <label for="mobile_no" class="block text-sm font-medium text-gray-800 mb-1">Faculty Mobile No</label>
+                    <input type="number" name="mobile_no" id="mobile_no" value="{{ faculty_mobileNo or '' }}"
+                           class="w-full px-3 py-2 text-sm text-gray-900 bg-white border border-gray-400 focus:outline-none focus:border-slate-800">
+                </div>
+                <div>
+                    <label for="email" class="block text-sm font-medium text-gray-800 mb-1">Faculty Email</label>
+                    <input type="text" name="email" id="email" value="{{ faculty_email or '' }}"
+                           class="w-full px-3 py-2 text-sm text-gray-900 bg-white border border-gray-400 focus:outline-none focus:border-slate-800">
+                </div>
+                <div>
+                    <label for="address" class="block text-sm font-medium text-gray-800 mb-1">Faculty Address</label>
+                    <input type="text" name="address" id="address" value="{{ faculty_address or '' }}"
+                           class="w-full px-3 py-2 text-sm text-gray-900 bg-white border border-gray-400 focus:outline-none focus:border-slate-800">
+                </div>
+                <button type="submit"
+                        class="px-5 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium cursor-pointer">
+                    Update Faculty Details
+                </button>
+            </form>
+        </div>
+    {% endif %}
+</div>
 {% endblock %}
