@@ -20,7 +20,6 @@ def login_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
         if 'admin_id' not in session:
-            flash("Unauthorized access. Please log in first.", "danger")
             return redirect(url_for('admin.admin_login', next=request.path))
         return f(*args, **kwargs)
     return decorated_function

@@ -27,3 +27,14 @@ create table if not exists bank_details(
     bank_name varchar(50) not null,
     pan varchar(50)
 );
+
+
+create table if not exists program_details(
+    faculty_id int primary key auto_increment,
+    month varchar(50) ,
+    year varchar(50),
+    programme varchar(50),
+    branch varchar(50),
+    sem varchar(10),
+    subject varchar(100)
+) 

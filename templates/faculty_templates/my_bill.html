@@ -1,15 +1,484 @@
 {% extends 'master_frame.html' %}
 
 {% block body %}
+<div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+    <div class="bg-white border border-gray-400 p-6">
+        <div class="mb-5 border-b border-gray-300 pb-3">
+            <h2 class="text-lg font-bold text-gray-900">My Bill</h2>
+            <p class="text-sm text-gray-600 mt-1">Verify your basic and bank details, then fill in the exam details below.</p>
+        </div>
 
-My Bill edit place:
+        {% if error %}
+            <div class="mb-4 px-3 py-2 bg-red-50 border border-red-400 text-red-800 text-sm">
+                {{ error }}
+            </div>
+        {% endif %}
 
+        {% if basic_details and bank_details %}
+        <form class="space-y-5">
+            <!-- Basic Details -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="name" class="block text-sm font-medium text-gray-800 mb-1">Name:</label>
+                    <input type="text" name="name" id="name" value="{{ basic_details['name'] or '' }}" readonly
+                           class="w-full px-3 py-2 text-sm text-gray-700 bg-gray-100 border border-gray-400 cursor-not-allowed">
+                </div>
+                <div>
+                    <label for="designation" class="block text-sm font-medium text-gray-800 mb-1">Designation:</label>
+                    <input type="text" name="designation" id="designation" value="{{ basic_details['designation'] or '' }}" readonly
+                           class="w-full px-3 py-2 text-sm text-gray-700 bg-gray-100 border border-gray-400 cursor-not-allowed">
+                </div>
+                <div>
+                    <label for="mobile_no" class="block text-sm font-medium text-gray-800 mb-1">Mobile No.:</label>
+                    <input type="text" name="mobile_no" id="mobile_no" value="{{ basic_details['mobile_no'] or '' }}" readonly
+                           class="w-full px-3 py-2 text-sm text-gray-700 bg-gray-100 border border-gray-400 cursor-not-allowed">
+                </div>
+                <div>
+                    <label for="email_id" class="block text-sm font-medium text-gray-800 mb-1">Email ID:</label>
+                    <input type="email" name="email_id" id="email_id" value="{{ basic_details['email_id'] or '' }}" readonly
+                           class="w-full px-3 py-2 text-sm text-gray-700 bg-gray-100 border border-gray-400 cursor-not-allowed">
+                </div>
+                <div class="md:col-span-2">
+                    <label for="address" class="block text-sm font-medium text-gray-800 mb-1">Address:</label>
+                    <input type="text" name="address" id="address" value="{{ basic_details['address'] or '' }}" readonly
+                           class="w-full px-3 py-2 text-sm text-gray-700 bg-gray-100 border border-gray-400 cursor-not-allowed">
+                </div>
+            </div>
 
-    {% if error %}
-        {{ error }}
-    {% endif %}
+            <!-- Bank Account Details -->
+            <div class="pt-3 border-t border-gray-300">
+                <h3 class="text-base font-bold text-gray-900 mb-3">Bank Account Details:</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="ac_no" class="block text-sm font-medium text-gray-800 mb-1">Bank A/c. No.:</label>
+                        <input type="text" name="ac_no" id="ac_no" value="{{ bank_details['ac_no'] or '' }}" readonly
+                               class="w-full px-3 py-2 text-sm text-gray-700 bg-gray-100 border border-gray-400 cursor-not-allowed">
+                    </div>
+                    <div>
+                        <label for="ifsc" class="block text-sm font-medium text-gray-800 mb-1">IFSC Code:</label>
+                        <input type="text" name="ifsc" id="ifsc" value="{{ bank_details['ifsc'] or '' }}" readonly
+                               class="w-full px-3 py-2 text-sm text-gray-700 bg-gray-100 border border-gray-400 cursor-not-allowed">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label for="bank_name" class="block text-sm font-medium text-gray-800 mb-1">Bank Name:</label>
+                        <input type="text" name="bank_name" id="bank_name" value="{{ bank_details['bank_name'] or '' }}" readonly
+                               class="w-full px-3 py-2 text-sm text-gray-700 bg-gray-100 border border-gray-400 cursor-not-allowed">
+                    </div>
+                </div>
+            </div>
 
+            <!-- PAN & Exam Details Table -->
+            <div class="overflow-x-auto pt-2">
+                <table class="w-full border border-gray-400 border-collapse text-sm">
+                    <tbody>
+                        <tr>
+                            <th class="w-1/6 px-3 py-2 bg-gray-200 border border-gray-400 text-left font-bold text-gray-900">
+                                <label for="pan">PAN</label>
+                            </th>
+                            <td class="w-1/3 p-0 border border-gray-400">
+                                <input type="text" name="pan" id="pan" value="{{ bank_details['pan'] or '' }}" readonly
+                                       class="w-full px-3 py-2 text-sm text-gray-700 bg-gray-100 border-0 cursor-not-allowed">
+                            </td>
+                            <th class="w-1/6 px-3 py-2 bg-gray-200 border border-gray-400 text-left font-bold text-gray-900">
+                                <label for="bill_month">Month &amp; Year</label>
+                            </th>
+                            <td class="w-1/3 p-0 border border-gray-400">
+                                <div class="flex">
+                                    <select name="bill_month" id="bill_month" required
+                                            class="w-1/2 px-2 py-2 text-sm text-gray-900 bg-white border-0 border-r border-gray-400 focus:outline-none">
+                                        <option value="">Month</option>
+                                        {% for m in ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] %}
+                                            <option value="{{ m }}">{{ m }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <select name="bill_year" id="bill_year" required
+                                            class="w-1/2 px-2 py-2 text-sm text-gray-900 bg-white border-0 focus:outline-none">
+                                        <option value="">Year</option>
+                                        {% for y in range(2025, 2036) %}
+                                            <option value="{{ y }}">{{ y }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th class="px-3 py-2 bg-gray-200 border border-gray-400 text-left font-bold text-gray-900">
+                                <label for="programme">PROGRAMME</label>
+                            </th>
+                            <td class="p-0 border border-gray-400">
+                                <select name="programme" id="programme" required
+                                        class="w-full px-3 py-2 text-sm text-gray-900 bg-white border-0 focus:outline-none">
+                                    <option value="">-- Select Programme --</option>
+                                    <option value="MBA (Business Analytics)" data-max-sem="4">MBA (Business Analytics) &mdash; 2 Yrs</option>
+                                    <option value="M. Tech (Dual Degree) Artificial Intelligence & Data Science" data-max-sem="10">M. Tech (Dual Degree) AI &amp; Data Science &mdash; 5 Yrs</option>
+                                    <option value="M.Sc. (Data Science & Analytics)" data-max-sem="4">M.Sc. (Data Science &amp; Analytics) &mdash; 2 Yrs</option>
+                                    <option value="M. Tech. (Data Science)" data-max-sem="4">M. Tech. (Data Science) &mdash; 2 Yrs</option>
+                                    <option value="M. Tech. (Big Data Analytics)" data-max-sem="4">M. Tech. (Big Data Analytics) &mdash; 2 Yrs</option>
+                                    <option value="M. Tech. Executive (Data Science)" data-max-sem="4">M. Tech. Executive (Data Science) &mdash; 2 Yrs</option>
+                                </select>
+                            </td>
+                            <th class="px-3 py-2 bg-gray-200 border border-gray-400 text-left font-bold text-gray-900">
+                                <label for="branch">BRANCH</label>
+                            </th>
+                            <td class="p-0 border border-gray-400">
+                                <input type="text" name="branch" id="branch" placeholder="Enter branch"
+                                       class="w-full px-3 py-2 text-sm text-gray-900 bg-white border-0 focus:outline-none">
+                            </td>
+                        </tr>
+                        <tr>
+                            <th class="px-3 py-2 bg-gray-200 border border-gray-400 text-left font-bold text-gray-900">
+                                <label for="semester">SEMESTER</label>
+                            </th>
+                            <td class="p-0 border border-gray-400">
+                                <select name="semester" id="semester" required
+                                        class="w-full px-3 py-2 text-sm text-gray-900 bg-white border-0 focus:outline-none">
+                                    <option value="">-- Select Semester --</option>
+                                    {% for s in range(1, 11) %}
+                                        <option value="Sem {{ s }}">Sem {{ s }}</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <th class="px-3 py-2 bg-gray-200 border border-gray-400 text-left font-bold text-gray-900">
+                                <label for="subject">SUBJECT</label>
+                            </th>
+                            <td class="p-0 border border-gray-400">
+                                <input type="text" name="subject" id="subject" placeholder="Enter subject"
+                                       class="w-full px-3 py-2 text-sm text-gray-900 bg-white border-0 focus:outline-none">
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
+            <!-- Remuneration Calculation Table (Semester End Examination) -->
+            <div class="pt-4 border-t border-gray-300 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <h3 class="text-base font-bold text-gray-900">
+                        Name of the examination and Subject: Semester End Examination
+                    </h3>
+                    <button type="button" id="add-exam-row-btn"
+                            class="self-start sm:self-auto px-4 py-1.5 bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium cursor-pointer">
+                        + Add Row
+                    </button>
+                </div>
 
-    
+                <div class="overflow-x-auto border border-gray-400">
+                    <table id="exam-bill-table" class="w-full min-w-[820px] border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-gray-200 text-gray-900">
+                                <th rowspan="2" class="px-2 py-2 border border-gray-400 text-center font-bold w-24">
+                                    Paper<br>Code
+                                </th>
+                                <th rowspan="2" class="px-2 py-2 border border-gray-400 text-center font-bold w-20">
+                                    No. of<br>Candidates
+                                </th>
+                                <th rowspan="2" class="px-2 py-2 border border-gray-400 text-center font-bold w-20">
+                                    No. of<br>Absentees
+                                </th>
+                                <th rowspan="2" class="px-2 py-2 border border-gray-400 text-center font-bold w-24">
+                                    No. of<br>answer books<br>actually<br>examined
+                                </th>
+                                <th colspan="2" class="px-2 py-1.5 border border-gray-400 text-center font-bold uppercase tracking-wide">
+                                    REMUNERATION
+                                </th>
+                                <th rowspan="2" class="px-2 py-2 border border-gray-400 text-center font-bold w-28">
+                                    Total<br>Amount<br>(Rs.)
+                                </th>
+                                <th rowspan="2" class="px-2 py-2 border border-gray-400 text-center font-bold w-16">
+                                    Action
+                                </th>
+                            </tr>
+                            <tr class="bg-gray-100 text-gray-900 text-xs">
+                                <th class="px-2 py-2 border border-gray-400 text-left font-normal w-48">
+                                    <span class="font-bold">Setting the Question Paper</span><br>
+                                    &bull; @ Rs.1200/- for PG<br>
+                                    &bull; @ Rs.1000/- for UG
+                                </th>
+                                <th class="px-2 py-2 border border-gray-400 text-left font-normal w-48">
+                                    <span class="font-bold">Examining of Answer Books</span><br>
+                                    &bull; @ Rs.20/- PG<br>
+                                    &bull; @ Rs.15/- UG each sheet
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="exam-bill-rows"></tbody>
+                        <tfoot>
+                            <tr class="bg-gray-200 font-bold text-gray-900">
+                                <td colspan="6" class="px-3 py-2 border border-gray-400 text-left">
+                                    Grand Total (Rs.)
+                                </td>
+                                <td class="px-2 py-2 border border-gray-400 text-right">
+                                    <span id="grand-total-display">&#8377;0.00</span>
+                                    <input type="hidden" name="grand_total" id="grand-total-input" value="0.00">
+                                </td>
+                                <td class="border border-gray-400"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- Amount in words -->
+                <div class="bg-gray-100 border border-gray-400 px-3 py-2 text-sm text-gray-900">
+                    <span class="font-bold">Amount in words:</span>
+                    <span id="amount-in-words-display">Rupees Zero Only</span>
+                    <input type="hidden" name="amount_in_words" id="amount-in-words-input" value="Rupees Zero Only">
+                </div>
+
+                <p class="text-xs text-gray-600">
+                    Note: Answer books examined = Candidates &minus; Absentees. Total Amount = (No. of QP Sets &times; QP Rate) + (Books Examined &times; Answer Book Rate).
+                </p>
+            </div>
+        </form>
+
+        <!-- Invisible blueprint cloned whenever "+ Add Row" is clicked -->
+        <template id="exam-row-template">
+            <tr class="exam-row bg-white align-top">
+                <td class="p-1.5 border border-gray-400">
+                    <input type="text" name="paper_code" placeholder="e.g. 126PB" required
+                           class="w-full px-2 py-1.5 text-sm text-gray-900 bg-white border border-gray-400 focus:outline-none focus:border-slate-800">
+                </td>
+                <td class="p-1.5 border border-gray-400">
+                    <input type="number" name="no_of_candidates" min="0" value="0" required
+                           class="candidates-input w-full px-2 py-1.5 text-sm text-right text-gray-900 bg-white border border-gray-400 focus:outline-none focus:border-slate-800">
+                </td>
+                <td class="p-1.5 border border-gray-400">
+                    <input type="number" name="no_of_absentees" min="0" value="0" required
+                           class="absentees-input w-full px-2 py-1.5 text-sm text-right text-gray-900 bg-white border border-gray-400 focus:outline-none focus:border-slate-800">
+                </td>
+                <td class="p-1.5 border border-gray-400">
+                    <input type="number" name="books_examined" value="0" readonly
+                           class="examined-input w-full px-2 py-1.5 text-sm text-right font-bold text-gray-800 bg-gray-100 border border-gray-400 cursor-not-allowed">
+                </td>
+                <td class="p-1.5 border border-gray-400 space-y-1">
+                    <div class="flex items-center gap-1">
+                        <label class="text-xs text-gray-700 shrink-0">Sets:</label>
+                        <input type="number" name="qp_sets" min="0" value="1" required
+                               class="qp-sets-input w-14 px-1.5 py-1 text-xs text-right text-gray-900 bg-white border border-gray-400 focus:outline-none focus:border-slate-800">
+                        <select name="qp_rate"
+                                class="qp-rate-select flex-1 min-w-0 px-1 py-1 text-xs text-gray-900 bg-white border border-gray-400 focus:outline-none focus:border-slate-800">
+                            <option value="1000">UG (&#8377;1000)</option>
+                            <option value="1200">PG (&#8377;1200)</option>
+                            <option value="0">None (&#8377;0)</option>
+                        </select>
+                    </div>
+                    <p class="qp-formula text-xs text-gray-700 text-right">1 &times; &#8377;1,000 = &#8377;1,000.00</p>
+                    <input type="hidden" name="qp_amount" class="qp-amount-input" value="1000.00">
+                </td>
+                <td class="p-1.5 border border-gray-400 space-y-1">
+                    <select name="eval_rate"
+                            class="eval-rate-select w-full px-1.5 py-1 text-xs text-gray-900 bg-white border border-gray-400 focus:outline-none focus:border-slate-800">
+                        <option value="15">UG (&#8377;15 / sheet)</option>
+                        <option value="20">PG (&#8377;20 / sheet)</option>
+                        <option value="0">None (&#8377;0)</option>
+                    </select>
+                    <p class="eval-formula text-xs text-gray-700 text-right">0 &times; &#8377;15 = &#8377;0.00</p>
+                    <input type="hidden" name="eval_amount" class="eval-amount-input" value="0.00">
+                </td>
+                <td class="p-1.5 border border-gray-400">
+                    <input type="text" name="row_total" value="1000.00" readonly
+                           class="row-total-input w-full px-2 py-1.5 text-sm text-right font-bold text-gray-900 bg-gray-100 border border-gray-400 cursor-not-allowed">
+                    <p class="row-total-display text-xs text-gray-700 text-right mt-1">&#8377;1,000.00</p>
+                </td>
+                <td class="p-1.5 border border-gray-400 text-center">
+                    <button type="button"
+                            class="remove-exam-row px-2 py-1 text-xs font-medium text-red-700 bg-white border border-red-400 hover:bg-red-50 cursor-pointer">
+                        Remove
+                    </button>
+                </td>
+            </tr>
+        </template>
+
+        <script>
+            (function () {
+                const programmeSelect = document.getElementById("programme");
+                const semesterSelect = document.getElementById("semester");
+                const tbody = document.getElementById("exam-bill-rows");
+                const rowTemplate = document.getElementById("exam-row-template");
+                const addRowBtn = document.getElementById("add-exam-row-btn");
+                const grandDisplay = document.getElementById("grand-total-display");
+                const grandInput = document.getElementById("grand-total-input");
+                const wordsDisplay = document.getElementById("amount-in-words-display");
+                const wordsInput = document.getElementById("amount-in-words-input");
+
+                if (!programmeSelect || !semesterSelect || !tbody || !rowTemplate) return;
+
+                const safeNum = (v) => {
+                    const n = parseFloat(v);
+                    return Number.isFinite(n) ? n : 0;
+                };
+
+                const formatINR = (n) =>
+                    n.toLocaleString("en-IN", {
+                        style: "currency",
+                        currency: "INR",
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                    });
+
+                function numberToIndianWords(amount) {
+                    const ones = [
+                        "", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine",
+                        "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen",
+                        "Seventeen", "Eighteen", "Nineteen"
+                    ];
+                    const tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+
+                    function belowThousand(num) {
+                        let str = "";
+                        if (num >= 100) {
+                            str += ones[Math.floor(num / 100)] + " Hundred ";
+                            num %= 100;
+                        }
+                        if (num >= 20) {
+                            str += tens[Math.floor(num / 10)] + " ";
+                            num %= 10;
+                        }
+                        if (num > 0) {
+                            str += ones[num] + " ";
+                        }
+                        return str.trim();
+                    }
+
+                    function convertInt(n) {
+                        if (n === 0) return "Zero";
+                        let result = "";
+                        const crore = Math.floor(n / 10000000);
+                        n %= 10000000;
+                        const lakh = Math.floor(n / 100000);
+                        n %= 100000;
+                        const thousand = Math.floor(n / 1000);
+                        n %= 1000;
+                        if (crore) result += belowThousand(crore) + " Crore ";
+                        if (lakh) result += belowThousand(lakh) + " Lakh ";
+                        if (thousand) result += belowThousand(thousand) + " Thousand ";
+                        if (n) result += belowThousand(n);
+                        return result.trim();
+                    }
+
+                    const rounded = Math.round(Math.max(0, amount) * 100) / 100;
+                    const rupees = Math.floor(rounded);
+                    const paise = Math.round((rounded - rupees) * 100);
+                    if (paise > 0) {
+                        return "Rupees " + convertInt(rupees) + " and " + convertInt(paise) + " Paise Only";
+                    }
+                    return "Rupees " + convertInt(rupees) + " Only";
+                }
+
+                function updateSemesters() {
+                    const selected = programmeSelect.options[programmeSelect.selectedIndex];
+                    const maxSem = Number(selected?.dataset?.maxSem || 10);
+                    const previous = semesterSelect.value;
+
+                    semesterSelect.innerHTML = '<option value="">-- Select Semester --</option>';
+                    for (let i = 1; i <= maxSem; i++) {
+                        const opt = document.createElement("option");
+                        opt.value = "Sem " + i;
+                        opt.textContent = "Sem " + i;
+                        semesterSelect.appendChild(opt);
+                    }
+                    if (previous) {
+                        const prevNum = Number(previous.replace("Sem ", ""));
+                        if (prevNum >= 1 && prevNum <= maxSem) {
+                            semesterSelect.value = previous;
+                        }
+                    }
+                }
+
+                function getDefaultLevel() {
+                    const prog = programmeSelect.value;
+                    if (!prog) return "UG";
+                    if (prog.includes("Dual Degree")) {
+                        const semNum = Number((semesterSelect.value || "").replace("Sem ", ""));
+                        return semNum >= 7 ? "PG" : "UG";
+                    }
+                    return "PG";
+                }
+
+                function recalculateRow(row) {
+                    const candidatesEl = row.querySelector(".candidates-input");
+                    const absenteesEl = row.querySelector(".absentees-input");
+                    const examinedEl = row.querySelector(".examined-input");
+                    const qpSetsEl = row.querySelector(".qp-sets-input");
+                    const qpRateEl = row.querySelector(".qp-rate-select");
+                    const evalRateEl = row.querySelector(".eval-rate-select");
+
+                    const candidates = Math.max(0, Math.floor(safeNum(candidatesEl.value)));
+                    const absentees = Math.max(0, Math.floor(safeNum(absenteesEl.value)));
+                    const invalidAbs = absentees > candidates;
+                    absenteesEl.classList.toggle("bg-red-50", invalidAbs);
+                    absenteesEl.classList.toggle("border-red-500", invalidAbs);
+
+                    const examined = invalidAbs ? 0 : candidates - absentees;
+                    examinedEl.value = examined;
+
+                    const qpSets = Math.max(0, Math.floor(safeNum(qpSetsEl.value)));
+                    const qpRate = Math.max(0, safeNum(qpRateEl.value));
+                    const qpAmount = Math.round(qpSets * qpRate * 100) / 100;
+
+                    row.querySelector(".qp-formula").textContent =
+                        qpSets + " × ₹" + qpRate.toLocaleString("en-IN") + " = " + formatINR(qpAmount);
+                    row.querySelector(".qp-amount-input").value = qpAmount.toFixed(2);
+
+                    const evalRate = Math.max(0, safeNum(evalRateEl.value));
+                    const evalAmount = Math.round(examined * evalRate * 100) / 100;
+
+                    row.querySelector(".eval-formula").textContent =
+                        examined + " × ₹" + evalRate.toLocaleString("en-IN") + " = " + formatINR(evalAmount);
+                    row.querySelector(".eval-amount-input").value = evalAmount.toFixed(2);
+
+                    const rowTotal = Math.round((qpAmount + evalAmount) * 100) / 100;
+                    row.querySelector(".row-total-input").value = rowTotal.toFixed(2);
+                    row.querySelector(".row-total-display").textContent = formatINR(rowTotal);
+                }
+
+                function recalculateGrandTotal() {
+                    const total = [...tbody.querySelectorAll(".row-total-input")]
+                        .reduce((sum, el) => sum + safeNum(el.value), 0);
+                    const rounded = Math.round(total * 100) / 100;
+                    const words = numberToIndianWords(rounded);
+
+                    grandDisplay.textContent = formatINR(rounded);
+                    grandInput.value = rounded.toFixed(2);
+                    wordsDisplay.textContent = words;
+                    wordsInput.value = words;
+                }
+
+                function addExamRow() {
+                    const fragment = rowTemplate.content.cloneNode(true);
+                    const row = fragment.querySelector("tr.exam-row");
+                    const level = getDefaultLevel();
+                    row.querySelector(".qp-rate-select").value = level === "PG" ? "1200" : "1000";
+                    row.querySelector(".eval-rate-select").value = level === "PG" ? "20" : "15";
+                    tbody.appendChild(fragment);
+                    const addedRow = tbody.lastElementChild;
+                    recalculateRow(addedRow);
+                    recalculateGrandTotal();
+                }
+
+                function onRowEvent(e) {
+                    const row = e.target.closest("tr.exam-row");
+                    if (!row) return;
+                    recalculateRow(row);
+                    recalculateGrandTotal();
+                }
+
+                programmeSelect.addEventListener("change", updateSemesters);
+                addRowBtn.addEventListener("click", addExamRow);
+                tbody.addEventListener("input", onRowEvent);
+                tbody.addEventListener("change", onRowEvent);
+                tbody.addEventListener("click", (e) => {
+                    const removeBtn = e.target.closest(".remove-exam-row");
+                    if (!removeBtn) return;
+                    if (tbody.querySelectorAll("tr.exam-row").length <= 1) return;
+                    removeBtn.closest("tr.exam-row").remove();
+                    recalculateGrandTotal();
+                });
+
+                // Start with 1 initial row (matches the paper bill format)
+                addExamRow();
+            })();
+        </script>
+        {% endif %}
+    </div>
+</div>
 {% endblock %}
