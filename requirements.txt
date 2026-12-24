@@ -1,0 +1,7 @@
+Flask==3.1.2
+PyMySQL==1.2.3
+python-dotenv==1.2.3
+certifi==2025.1.31
+python-docx==1.2.0
+cryptography==49.0.0
+gunicorn
