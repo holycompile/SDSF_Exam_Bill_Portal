@@ -247,18 +247,53 @@ def my_bill_insertion():
         grand_total = (request.form.get('grand_total') or '').strip()
         amount_in_words = (request.form.get('amount_in_words') or '').strip()
 
-        paper_codes = [x.strip() for x in request.form.getlist('paper_code')]
-        no_of_candidates = [x.strip() for x in request.form.getlist('no_of_candidates')]
-        no_of_absentees = [x.strip() for x in request.form.getlist('no_of_absentees')]
-        books_examined = [x.strip() for x in request.form.getlist('books_examined')]
-        qp_sets = [x.strip() for x in request.form.getlist('qp_sets')]
-        qp_rates = [x.strip() for x in request.form.getlist('qp_rate')]
-        qp_amounts = [x.strip() for x in request.form.getlist('qp_amount')]
-        eval_rates = [x.strip() for x in request.form.getlist('eval_rate')]
-        eval_amounts = [x.strip() for x in request.form.getlist('eval_amount')]
-        row_totals = [x.strip() for x in request.form.getlist('row_total')]
+        paper_codes = []
+        for x in request.form.getlist('paper_code'):
+            paper_codes.append(x.strip())
 
-        if not paper_codes or any(not code for code in paper_codes):
+        no_of_candidates = []
+        for x in request.form.getlist('no_of_candidates'):
+            no_of_candidates.append(x.strip())
+
+        no_of_absentees = []
+        for x in request.form.getlist('no_of_absentees'):
+            no_of_absentees.append(x.strip())
+
+        books_examined = []
+        for x in request.form.getlist('books_examined'):
+            books_examined.append(x.strip())
+
+        qp_sets = []
+        for x in request.form.getlist('qp_sets'):
+            qp_sets.append(x.strip())
+
+        qp_rates = []
+        for x in request.form.getlist('qp_rate'):
+            qp_rates.append(x.strip())
+
+        qp_amounts = []
+        for x in request.form.getlist('qp_amount'):
+            qp_amounts.append(x.strip())
+
+        eval_rates = []
+        for x in request.form.getlist('eval_rate'):
+            eval_rates.append(x.strip())
+
+        eval_amounts = []
+        for x in request.form.getlist('eval_amount'):
+            eval_amounts.append(x.strip())
+
+        row_totals = []
+        for x in request.form.getlist('row_total'):
+            row_totals.append(x.strip())
+
+        has_empty_code = False
+        for code in paper_codes:
+            if not code:
+                has_empty_code = True
+                break
+
+        if not paper_codes or has_empty_code:
             flash("Please enter at least one valid paper code.", "danger")
             return redirect(url_for('faculty.my_bill'))
 
