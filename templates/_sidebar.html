@@ -9,8 +9,8 @@
                class="block px-3 py-2 text-sm font-medium border {{ 'bg-slate-800 text-white border-slate-800' if ep == 'admin.admin_dashboard' else 'text-gray-800 border-transparent hover:bg-gray-100 hover:border-gray-300' }}">
                 Admin Dashboard
             </a>
-            <a href=""
-               class="block px-3 py-2 text-sm font-medium border {{ 'bg-slate-800 text-white border-slate-800' if ep == 'admin.show_admin_list' else 'text-gray-800 border-transparent hover:bg-gray-100 hover:border-gray-300' }}">
+            <a href="{{ url_for('admin.see_bills') }}"
+               class="block px-3 py-2 text-sm font-medium border {{ 'bg-slate-800 text-white border-slate-800' if ep in ['admin.see_bills', 'admin.view_bill'] else 'text-gray-800 border-transparent hover:bg-gray-100 hover:border-gray-300' }}">
                 See Bills
             </a>
             <a href="{{ url_for('admin.register_faculty') }}"
@@ -58,8 +58,14 @@
             </a>
             <a href="{{ url_for('faculty.my_bill')}}"
                     class="block px-3 py-2 text-sm font-medium border {{ 'bg-slate-800 text-white border-slate-800' if ep in ['faculty.my_bill', 'faculty.my_bill'] else 'text-gray-800 border-transparent hover:bg-gray-100 hover:border-gray-300' }}">
-                        My Bill
+                        Edit My Bill
             </a>
+
+            <a href="{{ url_for('faculty.my_bills') }}"
+               class="block px-3 py-2 text-sm font-medium border {{ 'bg-slate-800 text-white border-slate-800' if ep in ['faculty.my_bills', 'faculty.show_my_bill'] else 'text-gray-800 border-transparent hover:bg-gray-100 hover:border-gray-300' }}">
+                See My Bill
+            </a>
+
             <a href="{{ url_for('faculty.change_faculty_username') }}"
                class="block px-3 py-2 text-sm font-medium border {{ 'bg-slate-800 text-white border-slate-800' if ep == 'faculty.change_faculty_username' else 'text-gray-800 border-transparent hover:bg-gray-100 hover:border-gray-300' }}">
                 Change Username

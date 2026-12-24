@@ -1,0 +1,254 @@
+{% extends 'master_frame.html' %}
+
+{% block body %}
+<style>
+    @page {
+        size: A4 portrait;
+        margin: 8mm 10mm;
+    }
+    @media print {
+        header, aside, footer, .no-print {
+            display: none !important;
+        }
+        html, body, main {
+            background: #ffffff !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            min-height: 0 !important;
+            height: auto !important;
+            display: block !important;
+        }
+        body > div {
+            display: block !important;
+            flex: none !important;
+        }
+        #bill-page-wrap {
+            max-width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        #printable-bill {
+            border: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            max-width: 100% !important;
+            font-size: 10pt !important;
+            line-height: 1.35 !important;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        #printable-bill .print-two-col {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 12px !important;
+        }
+        #printable-bill .print-header {
+            margin-bottom: 12px !important;
+        }
+        #printable-bill .print-section {
+            margin-bottom: 10px !important;
+        }
+        #printable-bill table {
+            margin-bottom: 10px !important;
+            font-size: 9pt !important;
+        }
+        #printable-bill th,
+        #printable-bill td {
+            padding: 4px 6px !important;
+        }
+        #printable-bill .print-words {
+            margin-bottom: 18px !important;
+        }
+        #printable-bill .print-signatures {
+            padding-top: 8px !important;
+        }
+        #printable-bill .print-signatures > div + div {
+            margin-top: 28px !important;
+        }
+    }
+</style>
+
+<div id="bill-page-wrap" class="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-4">
+    {% if flash_msg %}
+        <div class="no-print space-y-2">
+            {% for category, msg in flash_msg %}
+                <div class="px-3 py-2 border text-sm {% if category in ['danger', 'error'] %}bg-red-50 border-red-400 text-red-800{% else %}bg-green-50 border-green-500 text-green-800{% endif %}">
+                    {{ msg }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="no-print flex items-center justify-between gap-3">
+        <a href="{{ back_url or url_for('faculty.faculty_dashboard') }}"
+           class="px-4 py-2 bg-white border border-gray-400 text-gray-900 text-sm font-medium hover:bg-gray-100">
+            {{ back_label or '← Back to Dashboard' }}
+        </a>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ word_url or url_for('faculty.download_bill_word', bill_id=bill['bill_id']) }}"
+               class="px-5 py-2 bg-white border border-slate-800 text-slate-900 hover:bg-gray-100 text-sm font-medium">
+                Download Word (.docx)
+            </a>
+            <button type="button" onclick="window.print()"
+                    class="px-5 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium cursor-pointer">
+                Print / Save as PDF
+            </button>
+        </div>
+    </div>
+
+    <div id="printable-bill" class="bg-white border border-gray-400 p-8 text-gray-900 text-sm leading-relaxed">
+        <!-- Official Header -->
+        <div class="print-header text-center mb-6">
+            <h1 class="text-xl font-bold text-gray-900">School of Data Science and Forecasting</h1>
+            <p class="text-base text-gray-900">Devi Ahilya Vishwavidyalaya, Indore</p>
+            <p class="text-base font-medium underline underline-offset-4 mt-2">
+                Bill for setting question paper and examining of answer books etc.
+            </p>
+        </div>
+
+        <!-- Basic Details -->
+        <div class="print-section space-y-2 mb-5">
+            <div class="print-two-col grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="flex items-baseline gap-2">
+                    <span class="font-medium shrink-0">Name:</span>
+                    <span class="flex-1 border-b border-dotted border-gray-700 px-1">{{ basic_details['name'] if basic_details else '' }}</span>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span class="font-medium shrink-0">Designation:</span>
+                    <span class="flex-1 border-b border-dotted border-gray-700 px-1">{{ basic_details['designation'] if basic_details else '' }}</span>
+                </div>
+            </div>
+            <div class="print-two-col grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="flex items-baseline gap-2">
+                    <span class="font-medium shrink-0">Mobile No.:</span>
+                    <span class="flex-1 border-b border-dotted border-gray-700 px-1">{{ basic_details['mobile_no'] if basic_details else '' }}</span>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span class="font-medium shrink-0">Email ID:</span>
+                    <span class="flex-1 border-b border-dotted border-gray-700 px-1">{{ basic_details['email_id'] if basic_details else '' }}</span>
+                </div>
+            </div>
+            <div class="flex items-baseline gap-2">
+                <span class="font-medium shrink-0">Address:</span>
+                <span class="flex-1 border-b border-dotted border-gray-700 px-1">{{ (basic_details['address'] or '') if basic_details else '' }}</span>
+            </div>
+        </div>
+
+        <!-- Bank Account Details -->
+        <div class="print-section space-y-2 mb-5">
+            <p class="font-bold text-gray-900">Bank Account Details:</p>
+            <div class="print-two-col grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="flex items-baseline gap-2">
+                    <span class="font-medium shrink-0">Bank A/c. No.:</span>
+                    <span class="flex-1 border-b border-dotted border-gray-700 px-1">{{ bank_details['ac_no'] if bank_details else '' }}</span>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span class="font-medium shrink-0">IFSC Code:</span>
+                    <span class="flex-1 border-b border-dotted border-gray-700 px-1">{{ bank_details['ifsc'] if bank_details else '' }}</span>
+                </div>
+            </div>
+            <div class="flex items-baseline gap-2">
+                <span class="font-medium shrink-0">Bank Name:</span>
+                <span class="flex-1 border-b border-dotted border-gray-700 px-1">{{ bank_details['bank_name'] if bank_details else '' }}</span>
+            </div>
+        </div>
+
+        <!-- PAN & Academic Details Table -->
+        <table class="w-full border border-gray-900 border-collapse text-sm mb-5">
+            <tbody>
+                <tr>
+                    <th class="w-1/6 px-3 py-2 border border-gray-900 text-left font-medium">PAN</th>
+                    <td class="w-1/3 px-3 py-2 border border-gray-900">{{ (bank_details['pan'] or '') if bank_details else '' }}</td>
+                    <th class="w-1/6 px-3 py-2 border border-gray-900 text-left font-medium">Month &amp; Year</th>
+                    <td class="w-1/3 px-3 py-2 border border-gray-900">{{ bill['month'] or '' }} {{ bill['year'] or '' }}</td>
+                </tr>
+                <tr>
+                    <th class="px-3 py-2 border border-gray-900 text-left font-medium">PROGRAMME</th>
+                    <td class="px-3 py-2 border border-gray-900">{{ bill['programme'] or '' }}</td>
+                    <th class="px-3 py-2 border border-gray-900 text-left font-medium">BRANCH</th>
+                    <td class="px-3 py-2 border border-gray-900">{{ bill['branch'] or '' }}</td>
+                </tr>
+                <tr>
+                    <th class="px-3 py-2 border border-gray-900 text-left font-medium">SEMESTER</th>
+                    <td class="px-3 py-2 border border-gray-900">{{ bill['sem'] or '' }}</td>
+                    <th class="px-3 py-2 border border-gray-900 text-left font-medium">SUBJECT</th>
+                    <td class="px-3 py-2 border border-gray-900">{{ bill['subject'] or '' }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Exam Title -->
+        <p class="mb-2 text-sm text-gray-900">
+            <span class="font-medium">Name of the examination and Subject:</span> {{ bill['exam_name'] or '' }}
+        </p>
+
+        <!-- Remuneration Table -->
+        <table class="w-full border border-gray-900 border-collapse text-sm mb-4">
+            <thead>
+                <tr>
+                    <th rowspan="2" class="px-2 py-2 border border-gray-900 text-center font-medium w-24">Paper<br>Code</th>
+                    <th rowspan="2" class="px-2 py-2 border border-gray-900 text-center font-medium w-20">No. of<br>Candidates</th>
+                    <th rowspan="2" class="px-2 py-2 border border-gray-900 text-center font-medium w-20">No. of<br>Absentees</th>
+                    <th rowspan="2" class="px-2 py-2 border border-gray-900 text-center font-medium w-24">No. of<br>answer books<br>actually<br>examined</th>
+                    <th colspan="2" class="px-2 py-1 border border-gray-900 text-center font-medium uppercase">REMUNERATION</th>
+                    <th rowspan="2" class="px-2 py-2 border border-gray-900 text-center font-medium w-28">Total<br>Amount<br>(Rs.)</th>
+                </tr>
+                <tr class="text-xs">
+                    <th class="px-2 py-2 border border-gray-900 text-left font-normal">
+                        Setting the Question Paper<br>
+                        &bull; @ Rs.1200/- for PG<br>
+                        &bull; @ Rs.1000/- for UG
+                    </th>
+                    <th class="px-2 py-2 border border-gray-900 text-left font-normal">
+                        Examining of Answer Books<br>
+                        &bull; @ Rs.20/- PG<br>
+                        &bull; @ Rs.15/- UG each sheet
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in bill_items %}
+                    <tr>
+                        <td class="px-2 py-3 border border-gray-900 text-center">{{ item['paper_code'] }}</td>
+                        <td class="px-2 py-3 border border-gray-900 text-center">{{ item['no_of_candidates'] }}</td>
+                        <td class="px-2 py-3 border border-gray-900 text-center">{{ item['no_of_absentees'] }}</td>
+                        <td class="px-2 py-3 border border-gray-900 text-center font-medium">{{ item['books_examined'] }}</td>
+                        <td class="px-2 py-3 border border-gray-900 text-center">
+                            {{ item['qp_sets'] }} &times; &#8377;{{ "%.0f"|format(item['qp_rate']|float) }}<br>
+                            = &#8377;{{ "%.2f"|format(item['qp_amount']|float) }}
+                        </td>
+                        <td class="px-2 py-3 border border-gray-900 text-center">
+                            {{ item['books_examined'] }} &times; &#8377;{{ "%.0f"|format(item['eval_rate']|float) }}<br>
+                            = &#8377;{{ "%.2f"|format(item['eval_amount']|float) }}
+                        </td>
+                        <td class="px-2 py-3 border border-gray-900 text-right font-medium">
+                            &#8377;{{ "%.2f"|format(item['row_total']|float) }}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr class="font-bold">
+                    <td colspan="6" class="px-3 py-2 border border-gray-900 text-left">Grand Total (Rs.)</td>
+                    <td class="px-2 py-2 border border-gray-900 text-right">&#8377;{{ "%.2f"|format(bill['grand_total']|float) }}</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <!-- Amount in words -->
+        <p class="print-words mb-10 text-sm text-gray-900">
+            Amount in words: {{ bill['amount_in_words'] or '' }}
+        </p>
+
+        <!-- Signatures -->
+        <div class="print-signatures pt-6 space-y-12 text-sm text-gray-900">
+            <div class="text-right">
+                <p>Signature of the Examiner</p>
+            </div>
+            <div class="text-left">
+                <p>Signature of the Head (with seal)</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

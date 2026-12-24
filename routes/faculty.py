@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, session, redirect,flash,url_for, get_flashed_messages
+from flask import Blueprint, render_template, request, session, redirect, flash, url_for, get_flashed_messages, send_file
 from functools import wraps
 from databases.queries import validate_faculty
 from databases.queries import update_faculty_username
@@ -9,6 +9,10 @@ from databases.queries import fetch_bank_details
 from databases.queries import insert_bank_details as insert_bank_details_db
 from databases.queries import insert_into_bills_db
 from databases.queries import insert_into_bill_details_db
+from databases.queries import fetch_bill_by_id
+from databases.queries import fetch_bill_details_by_bill_id
+from databases.queries import fetch_bills_by_faculty
+from utils.bill_docx import build_bill_docx
 
 
 faculty_bp = Blueprint('faculty', __name__)
@@ -341,7 +345,7 @@ def my_bill_insertion():
             faculty_id, month, year, programme, branch,
             semester, subject, exam_name, computed_grand, amount_in_words,
         )
-        
+        session['bill_id']=bill_id
         # as lastrowid helps to return the unique id of the last row that was inserted
         
         validation_2 = insert_into_bill_details_db(
@@ -350,9 +354,67 @@ def my_bill_insertion():
         )
         if validation_2:
             flash(f"Bill #{bill_id} submitted successfully! Total: ₹{computed_grand:,.2f}", "success")
-            return redirect(url_for('faculty.faculty_dashboard'))
+            return redirect(url_for('faculty.show_my_bill', bill_id=bill_id))
 
     return redirect(url_for('faculty.my_bill'))
-        
+
+
+@faculty_bp.route('/show_my_bill/<int:bill_id>')
+@login_required
+def show_my_bill(bill_id):
+    faculty_id = session.get('faculty_id')
+    bill = fetch_bill_by_id(bill_id, faculty_id)
+    if not bill:
+        flash("Bill not found or access denied.", "danger")
+        return redirect(url_for('faculty.faculty_dashboard'))
+
+    bill_items = fetch_bill_details_by_bill_id(bill_id)
+    basic_details = get_faculty_details(faculty_id)
+    bank_details = fetch_bank_details(faculty_id)
+    flash_msg = get_flashed_messages(with_categories=True)
+
+    return render_template(
+        'faculty_templates/show_my_bill.html',
+        bill=bill,
+        bill_items=bill_items,
+        basic_details=basic_details,
+        bank_details=bank_details,
+        flash_msg=flash_msg,
+    )
+
+
+@faculty_bp.route('/my_bills')
+@login_required
+def my_bills():
+    faculty_id = session.get('faculty_id')
+    bills = fetch_bills_by_faculty(faculty_id)
+    flash_msg = get_flashed_messages(with_categories=True)
+    return render_template(
+        'faculty_templates/my_bills.html',
+        bills=bills,
+        flash_msg=flash_msg,
+    )
+
+
+@faculty_bp.route('/download_bill_word/<int:bill_id>')
+@login_required
+def download_bill_word(bill_id):
+    faculty_id = session.get('faculty_id')
+    bill = fetch_bill_by_id(bill_id, faculty_id)
+    if not bill:
+        flash("Bill not found or access denied.", "danger")
+        return redirect(url_for('faculty.faculty_dashboard'))
+
+    bill_items = fetch_bill_details_by_bill_id(bill_id)
+    basic_details = get_faculty_details(faculty_id)
+    bank_details = fetch_bank_details(faculty_id)
+
+    buf = build_bill_docx(bill, bill_items, basic_details, bank_details)
+    return send_file(
+        buf,
+        as_attachment=True,
+        download_name=f"SDSF_Bill_{bill_id}.docx",
+        mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    )
         
         

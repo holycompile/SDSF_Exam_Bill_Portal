@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request,get_flashed_messages
+from flask import Blueprint, render_template, request, get_flashed_messages, send_file
 from functools import wraps
 from databases.queries import validate_admin
 from flask import flash, redirect, session,flash,url_for
@@ -9,6 +9,12 @@ from databases.queries import update_admin_pass as update_admin_password_db
 from databases.queries import show_admin_list_fnc
 from databases.queries import check_faculty_id
 from databases.queries import update_faculty_details
+from databases.queries import fetch_all_bills_admin
+from databases.queries import fetch_bill_by_id_admin
+from databases.queries import fetch_bill_details_by_bill_id
+from databases.queries import get_faculty_details
+from databases.queries import fetch_bank_details
+from utils.bill_docx import build_bill_docx
 
 admin_bp = Blueprint('admin', __name__)
 
@@ -287,6 +293,71 @@ def save_faculty_details():
         return redirect(url_for('admin.admin_dashboard'))
             
     return render_template('update_faculty_details.html')
+
+
+@admin_bp.route('/see_bills')
+@login_required
+def see_bills():
+    bills = fetch_all_bills_admin()
+    total_bills = len(bills)
+    total_amount = round(sum(float(b['grand_total'] or 0) for b in bills), 2)
+    flash_msg = get_flashed_messages(with_categories=True)
+    return render_template(
+        'admin_bills.html',
+        bills=bills,
+        total_bills=total_bills,
+        total_amount=total_amount,
+        flash_msg=flash_msg,
+    )
+
+
+@admin_bp.route('/view_bill/<int:bill_id>')
+@login_required
+def view_bill(bill_id):
+    bill = fetch_bill_by_id_admin(bill_id)
+    if not bill:
+        flash("Bill not found.", "danger")
+        return redirect(url_for('admin.see_bills'))
+
+    faculty_id = bill['faculty_id']
+    bill_items = fetch_bill_details_by_bill_id(bill_id)
+    basic_details = get_faculty_details(faculty_id)
+    bank_details = fetch_bank_details(faculty_id)
+    flash_msg = get_flashed_messages(with_categories=True)
+
+    return render_template(
+        'faculty_templates/show_my_bill.html',
+        bill=bill,
+        bill_items=bill_items,
+        basic_details=basic_details,
+        bank_details=bank_details,
+        flash_msg=flash_msg,
+        back_url=url_for('admin.see_bills'),
+        back_label='← Back to All Bills',
+        word_url=url_for('admin.download_bill_word_admin', bill_id=bill_id),
+    )
+
+
+@admin_bp.route('/download_bill_word/<int:bill_id>')
+@login_required
+def download_bill_word_admin(bill_id):
+    bill = fetch_bill_by_id_admin(bill_id)
+    if not bill:
+        flash("Bill not found.", "danger")
+        return redirect(url_for('admin.see_bills'))
+
+    faculty_id = bill['faculty_id']
+    bill_items = fetch_bill_details_by_bill_id(bill_id)
+    basic_details = get_faculty_details(faculty_id)
+    bank_details = fetch_bank_details(faculty_id)
+
+    buf = build_bill_docx(bill, bill_items, basic_details, bank_details)
+    return send_file(
+        buf,
+        as_attachment=True,
+        download_name=f"SDSF_Bill_{bill_id}.docx",
+        mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    )
 
 
 

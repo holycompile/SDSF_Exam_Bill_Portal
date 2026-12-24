@@ -317,4 +317,67 @@ def insert_into_bill_details_db(
         raise
     finally:
         conn.close()
+
+
+def fetch_bill_by_id(bill_id, faculty_id):
+    conn = get_connection()
+    try:
+        with conn.cursor() as cursor:
+            sql = "SELECT * FROM bills WHERE bill_id = %s AND faculty_id = %s;"
+            cursor.execute(sql, (bill_id, faculty_id))
+            return cursor.fetchone()
+    finally:
+        conn.close()
+
+
+def fetch_bill_details_by_bill_id(bill_id):
+    conn = get_connection()
+    try:
+        with conn.cursor() as cursor:
+            sql = "SELECT * FROM bill_details WHERE bill_id = %s ORDER BY bill_details_id ASC;"
+            cursor.execute(sql, (bill_id,))
+            return cursor.fetchall()
+    finally:
+        conn.close()
+
+
+def fetch_bills_by_faculty(faculty_id):
+    conn = get_connection()
+    try:
+        with conn.cursor() as cursor:
+            sql = "SELECT * FROM bills WHERE faculty_id = %s ORDER BY bill_id DESC;"
+            cursor.execute(sql, (faculty_id,))
+            return cursor.fetchall()
+    finally:
+        conn.close()
+
+
+def fetch_all_bills_admin():
+    conn = get_connection()
+    try:
+        with conn.cursor() as cursor:
+            sql = """
+                SELECT b.*,
+                       f.name AS faculty_name,
+                       f.designation AS faculty_designation,
+                       f.username AS faculty_username
+                FROM bills AS b
+                INNER JOIN faculty AS f ON b.faculty_id = f.id
+                ORDER BY b.bill_id DESC;
+            """
+            cursor.execute(sql)
+            return cursor.fetchall()
+    finally:
+        conn.close()
+
+
+def fetch_bill_by_id_admin(bill_id):
+    conn = get_connection()
+    try:
+        with conn.cursor() as cursor:
+            sql = "SELECT * FROM bills WHERE bill_id = %s;"
+            cursor.execute(sql, (bill_id,))
+            return cursor.fetchone()
+    finally:
+        conn.close()
         

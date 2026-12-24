@@ -1,0 +1,75 @@
+{% extends 'master_frame.html' %}
+
+{% block body %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-4">
+    <div class="bg-white border border-gray-300 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+            <h2 class="text-base font-bold text-gray-900">Submitted Faculty Bills</h2>
+            <p class="text-xs text-gray-600 mt-0.5">Select any bill to view, print/save as PDF, or download as Word (.docx).</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-sm">
+            <div class="bg-gray-100 border border-gray-400 px-3 py-1.5">
+                <span class="text-gray-600">Total Bills:</span>
+                <span class="font-bold text-gray-900 ml-1">{{ total_bills }}</span>
+            </div>
+            <div class="bg-gray-100 border border-gray-400 px-3 py-1.5">
+                <span class="text-gray-600">Total Amount:</span>
+                <span class="font-bold text-gray-900 ml-1">&#8377;{{ "%.2f"|format(total_amount|float) }}</span>
+            </div>
+        </div>
+    </div>
+
+    {% if flash_msg %}
+        {% for category, msg in flash_msg %}
+            <div class="px-3 py-2 border text-sm {% if category in ['danger', 'error'] %}bg-red-50 border-red-400 text-red-800{% else %}bg-green-50 border-green-500 text-green-800{% endif %}">
+                {{ msg }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% if bills %}
+        <div class="overflow-x-auto bg-white border border-gray-400">
+            <table class="min-w-full border-collapse text-left text-sm text-gray-800">
+                <thead class="bg-gray-200 border-b border-gray-400 text-xs font-bold uppercase text-gray-800">
+                    <tr>
+                        <th class="px-3 py-2 border-r border-gray-300 whitespace-nowrap">Bill #</th>
+                        <th class="px-3 py-2 border-r border-gray-300 whitespace-nowrap">Faculty</th>
+                        <th class="px-3 py-2 border-r border-gray-300 whitespace-nowrap">Exam Name</th>
+                        <th class="px-3 py-2 border-r border-gray-300 whitespace-nowrap">Month &amp; Year</th>
+                        <th class="px-3 py-2 border-r border-gray-300 whitespace-nowrap">Programme</th>
+                        <th class="px-3 py-2 border-r border-gray-300 whitespace-nowrap">Semester</th>
+                        <th class="px-3 py-2 border-r border-gray-300 text-right whitespace-nowrap">Grand Total (Rs.)</th>
+                        <th class="px-3 py-2 text-center whitespace-nowrap">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-300">
+                    {% for bill in bills %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-3 py-2 border-r border-gray-300 font-medium whitespace-nowrap">#{{ bill['bill_id'] }}</td>
+                            <td class="px-3 py-2 border-r border-gray-300 whitespace-nowrap">
+                                <span class="font-medium text-gray-900">{{ bill['faculty_name'] or '-' }}</span>
+                                <span class="block text-xs text-gray-600">{{ bill['faculty_designation'] or bill['faculty_username'] or '' }}</span>
+                            </td>
+                            <td class="px-3 py-2 border-r border-gray-300">{{ bill['exam_name'] or '-' }}</td>
+                            <td class="px-3 py-2 border-r border-gray-300 whitespace-nowrap">{{ bill['month'] or '' }} {{ bill['year'] or '' }}</td>
+                            <td class="px-3 py-2 border-r border-gray-300">{{ bill['programme'] or '-' }}</td>
+                            <td class="px-3 py-2 border-r border-gray-300 whitespace-nowrap">{{ bill['sem'] or '-' }}</td>
+                            <td class="px-3 py-2 border-r border-gray-300 text-right font-medium whitespace-nowrap">&#8377;{{ "%.2f"|format(bill['grand_total']|float) }}</td>
+                            <td class="px-3 py-2 text-center whitespace-nowrap">
+                                <a href="{{ url_for('admin.view_bill', bill_id=bill['bill_id']) }}"
+                                   class="inline-block px-3 py-1 bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium">
+                                    View / Print
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="bg-white border border-gray-300 px-4 py-4 text-sm text-gray-700">
+            No bills have been submitted yet.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

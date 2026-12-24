@@ -15,7 +15,7 @@
         {% endif %}
 
         {% if basic_details and bank_details %}
-        <form class="space-y-5" action="" method="POST">
+        <form class="space-y-5" action="{{ url_for('faculty.my_bill_insertion') }}" method="POST">
             <!-- Basic Details -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
@@ -44,7 +44,7 @@
                            class="w-full px-3 py-2 text-sm text-gray-700 bg-gray-100 border border-gray-400 cursor-not-allowed">
                 </div>
             </div>
-
+            <h2>If the Above mentioned Deatils are not correct please contact the Admin Directly. </h2>
             <!-- Bank Account Details -->
             <div class="pt-3 border-t border-gray-300">
                 <h3 class="text-base font-bold text-gray-900 mb-3">Bank Account Details:</h3>
