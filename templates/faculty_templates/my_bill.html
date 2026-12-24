@@ -15,7 +15,7 @@
         {% endif %}
 
         {% if basic_details and bank_details %}
-        <form class="space-y-5">
+        <form class="space-y-5" action="" method="POST">
             <!-- Basic Details -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
@@ -106,16 +106,8 @@
                                 <label for="programme">PROGRAMME</label>
                             </th>
                             <td class="p-0 border border-gray-400">
-                                <select name="programme" id="programme" required
-                                        class="w-full px-3 py-2 text-sm text-gray-900 bg-white border-0 focus:outline-none">
-                                    <option value="">-- Select Programme --</option>
-                                    <option value="MBA (Business Analytics)" data-max-sem="4">MBA (Business Analytics) &mdash; 2 Yrs</option>
-                                    <option value="M. Tech (Dual Degree) Artificial Intelligence & Data Science" data-max-sem="10">M. Tech (Dual Degree) AI &amp; Data Science &mdash; 5 Yrs</option>
-                                    <option value="M.Sc. (Data Science & Analytics)" data-max-sem="4">M.Sc. (Data Science &amp; Analytics) &mdash; 2 Yrs</option>
-                                    <option value="M. Tech. (Data Science)" data-max-sem="4">M. Tech. (Data Science) &mdash; 2 Yrs</option>
-                                    <option value="M. Tech. (Big Data Analytics)" data-max-sem="4">M. Tech. (Big Data Analytics) &mdash; 2 Yrs</option>
-                                    <option value="M. Tech. Executive (Data Science)" data-max-sem="4">M. Tech. Executive (Data Science) &mdash; 2 Yrs</option>
-                                </select>
+                                <input type="text" name="programme" id="programme" required placeholder="Enter programme"
+                                       class="w-full px-3 py-2 text-sm text-gray-900 bg-white border-0 focus:outline-none">
                             </td>
                             <th class="px-3 py-2 bg-gray-200 border border-gray-400 text-left font-bold text-gray-900">
                                 <label for="branch">BRANCH</label>
@@ -130,13 +122,8 @@
                                 <label for="semester">SEMESTER</label>
                             </th>
                             <td class="p-0 border border-gray-400">
-                                <select name="semester" id="semester" required
-                                        class="w-full px-3 py-2 text-sm text-gray-900 bg-white border-0 focus:outline-none">
-                                    <option value="">-- Select Semester --</option>
-                                    {% for s in range(1, 11) %}
-                                        <option value="Sem {{ s }}">Sem {{ s }}</option>
-                                    {% endfor %}
-                                </select>
+                                <input type="text" name="semester" id="semester" required placeholder="Enter semester"
+                                       class="w-full px-3 py-2 text-sm text-gray-900 bg-white border-0 focus:outline-none">
                             </td>
                             <th class="px-3 py-2 bg-gray-200 border border-gray-400 text-left font-bold text-gray-900">
                                 <label for="subject">SUBJECT</label>
@@ -153,9 +140,14 @@
             <!-- Remuneration Calculation Table (Semester End Examination) -->
             <div class="pt-4 border-t border-gray-300 space-y-3">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                    <h3 class="text-base font-bold text-gray-900">
-                        Name of the examination and Subject: Semester End Examination
-                    </h3>
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-2 flex-1">
+                        <label for="exam_name" class="text-sm font-bold text-gray-900 shrink-0">
+                            Name of the examination and Subject:
+                        </label>
+                        <input type="text" name="exam_name" id="exam_name" value="Semester End Examination" required
+                               placeholder="Enter examination name and subject"
+                               class="flex-1 max-w-md px-3 py-1.5 text-sm text-gray-900 bg-white border border-gray-400 focus:outline-none focus:border-slate-800">
+                    </div>
                     <button type="button" id="add-exam-row-btn"
                             class="self-start sm:self-auto px-4 py-1.5 bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium cursor-pointer">
                         + Add Row
@@ -227,6 +219,11 @@
                 <p class="text-xs text-gray-600">
                     Note: Answer books examined = Candidates &minus; Absentees. Total Amount = (No. of QP Sets &times; QP Rate) + (Books Examined &times; Answer Book Rate).
                 </p>
+
+                <div class="pt-3 border-t border-gray-300 flex justify-end">
+                    <input type="submit" value="Submit Bill"
+                           class="px-6 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium cursor-pointer">
+                </div>
             </div>
         </form>
 
@@ -290,8 +287,6 @@
 
         <script>
             (function () {
-                const programmeSelect = document.getElementById("programme");
-                const semesterSelect = document.getElementById("semester");
                 const tbody = document.getElementById("exam-bill-rows");
                 const rowTemplate = document.getElementById("exam-row-template");
                 const addRowBtn = document.getElementById("add-exam-row-btn");
@@ -300,7 +295,7 @@
                 const wordsDisplay = document.getElementById("amount-in-words-display");
                 const wordsInput = document.getElementById("amount-in-words-input");
 
-                if (!programmeSelect || !semesterSelect || !tbody || !rowTemplate) return;
+                if (!tbody || !rowTemplate) return;
 
                 const safeNum = (v) => {
                     const n = parseFloat(v);
@@ -364,36 +359,6 @@
                     return "Rupees " + convertInt(rupees) + " Only";
                 }
 
-                function updateSemesters() {
-                    const selected = programmeSelect.options[programmeSelect.selectedIndex];
-                    const maxSem = Number(selected?.dataset?.maxSem || 10);
-                    const previous = semesterSelect.value;
-
-                    semesterSelect.innerHTML = '<option value="">-- Select Semester --</option>';
-                    for (let i = 1; i <= maxSem; i++) {
-                        const opt = document.createElement("option");
-                        opt.value = "Sem " + i;
-                        opt.textContent = "Sem " + i;
-                        semesterSelect.appendChild(opt);
-                    }
-                    if (previous) {
-                        const prevNum = Number(previous.replace("Sem ", ""));
-                        if (prevNum >= 1 && prevNum <= maxSem) {
-                            semesterSelect.value = previous;
-                        }
-                    }
-                }
-
-                function getDefaultLevel() {
-                    const prog = programmeSelect.value;
-                    if (!prog) return "UG";
-                    if (prog.includes("Dual Degree")) {
-                        const semNum = Number((semesterSelect.value || "").replace("Sem ", ""));
-                        return semNum >= 7 ? "PG" : "UG";
-                    }
-                    return "PG";
-                }
-
                 function recalculateRow(row) {
                     const candidatesEl = row.querySelector(".candidates-input");
                     const absenteesEl = row.querySelector(".absentees-input");
@@ -445,10 +410,6 @@
 
                 function addExamRow() {
                     const fragment = rowTemplate.content.cloneNode(true);
-                    const row = fragment.querySelector("tr.exam-row");
-                    const level = getDefaultLevel();
-                    row.querySelector(".qp-rate-select").value = level === "PG" ? "1200" : "1000";
-                    row.querySelector(".eval-rate-select").value = level === "PG" ? "20" : "15";
                     tbody.appendChild(fragment);
                     const addedRow = tbody.lastElementChild;
                     recalculateRow(addedRow);
@@ -462,7 +423,6 @@
                     recalculateGrandTotal();
                 }
 
-                programmeSelect.addEventListener("change", updateSemesters);
                 addRowBtn.addEventListener("click", addExamRow);
                 tbody.addEventListener("input", onRowEvent);
                 tbody.addEventListener("change", onRowEvent);

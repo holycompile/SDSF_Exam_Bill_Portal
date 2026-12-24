@@ -243,3 +243,78 @@ def insert_bank_details(faculty_id,acno,ifsc,bank_name,pan):
         
 
             
+def insert_into_bills_db(faculty_id, month, year, programme, branch, semester, subject, exam_name, grand_total, amount_in_words):
+    conn = get_connection()
+    try:
+        with conn.cursor() as cursor:
+            sql = """
+                INSERT INTO bills (
+                    faculty_id, month, year, programme, branch,
+                    sem, subject, exam_name, grand_total, amount_in_words
+                )
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s);
+            """
+            cursor.execute(
+                sql,
+                (
+                    faculty_id, month, year, programme, branch,
+                    semester, subject, exam_name, grand_total, amount_in_words,
+                ),
+            )
+            conn.commit()
+            return cursor.lastrowid
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
+def insert_into_bill_details_db(
+    bill_id,
+    paper_codes,
+    no_of_candidates,
+    no_of_absentees,
+    books_examined,
+    qp_sets,
+    qp_rates,
+    qp_amounts,
+    eval_rates,
+    eval_amounts,
+    row_totals,
+):
+    conn = get_connection()
+    try:
+        with conn.cursor() as cursor:
+            sql = """
+                INSERT INTO bill_details (
+                    bill_id, paper_code, no_of_candidates, no_of_absentees,
+                    books_examined, qp_sets, qp_rate, qp_amount,
+                    eval_rate, eval_amount, row_total
+                )
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s);
+            """
+            rows = list(
+                zip(
+                    [bill_id] * len(paper_codes),
+                    paper_codes,
+                    no_of_candidates,
+                    no_of_absentees,
+                    books_examined,
+                    qp_sets,
+                    qp_rates,
+                    qp_amounts,
+                    eval_rates,
+                    eval_amounts,
+                    row_totals,
+                )
+            )
+            cursor.executemany(sql, rows)
+            conn.commit()
+            return cursor.rowcount
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+        

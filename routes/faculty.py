@@ -7,7 +7,8 @@ from databases.queries import set_new_faculty_pass__
 from databases.queries import get_faculty_details
 from databases.queries import fetch_bank_details
 from databases.queries import insert_bank_details as insert_bank_details_db
-
+from databases.queries import insert_into_bills_db
+from databases.queries import insert_into_bill_details_db
 
 
 faculty_bp = Blueprint('faculty', __name__)
@@ -40,7 +41,7 @@ def faculty_login():
             
             session['faculty_id']=faculty_verify['id']
             session['faculty_username']=faculty_verify['username']
-            flash("Login Successfull")
+            flash("Login successful")
             return redirect(url_for('faculty.faculty_dashboard'))
         
         else:
@@ -121,7 +122,7 @@ def change_faculty_password():
         session['faculty_old_pass_verified'] = True  # <----- Very Important we are making a mark
         # we are assigning a session here very important 
         # so that then only it will open form 2 
-        flash("Credentials matched sucessful, Now state your current password change", "success")
+        flash("Credentials matched successful, Now state your current password change", "success")
         return redirect(url_for('faculty.set_new_faculty_pass'))
     
     return render_template('/faculty_templates/change_password_form.html')
@@ -146,14 +147,14 @@ def set_new_faculty_pass():
         conf_pass = request.form.get('conf_pass')
         
         if not new_pass or not conf_pass:
-            return render_template('/faculty_templates/set_new_pass_form.html',error="Form fillup incomplete")
+            return render_template('/faculty_templates/set_new_pass_form.html',error="Form fillip incomplete")
         if new_pass!=conf_pass:
-            return render_template('/faculty_templates/set_new_pass_form.html', error="Confrim Password did not match the new set password")
+            return render_template('/faculty_templates/set_new_pass_form.html', error="confirm Password did not match the new set password")
         # otherwise it means all fine 
         validation = set_new_faculty_pass__(faculty_id, new_pass)
         
         if validation == 0 : # as rowcount returns 0 is nothing was updated 
-            return render_template('/faculty_templates/set_new_pass_form.html',error="database error coount update the password")
+            return render_template('/faculty_templates/set_new_pass_form.html',error="database error count update the password")
         
         #otherwise all is well and its good 
         
@@ -226,4 +227,97 @@ def my_bill():
     
     if not bank_details:
         return render_template('faculty_templates/my_bill.html', error="Please update your BANK DETAILS before")
+    
     return render_template('faculty_templates/my_bill.html',basic_details=basic_details, bank_details=bank_details)
+
+
+@faculty_bp.route('/bill_insertion', methods=["GET","POST"])
+@login_required
+def my_bill_insertion():
+    faculty_id=session.get('faculty_id')
+    
+    if request.method=="POST":
+        month = (request.form.get('bill_month') or '').strip()
+        year = (request.form.get('bill_year') or '').strip()
+        programme = (request.form.get('programme') or '').strip()
+        branch = (request.form.get('branch') or '').strip()
+        semester = (request.form.get('semester') or '').strip()
+        subject = (request.form.get('subject') or '').strip()
+        exam_name = (request.form.get('exam_name') or '').strip()
+        grand_total = (request.form.get('grand_total') or '').strip()
+        amount_in_words = (request.form.get('amount_in_words') or '').strip()
+
+        paper_codes = [x.strip() for x in request.form.getlist('paper_code')]
+        no_of_candidates = [x.strip() for x in request.form.getlist('no_of_candidates')]
+        no_of_absentees = [x.strip() for x in request.form.getlist('no_of_absentees')]
+        books_examined = [x.strip() for x in request.form.getlist('books_examined')]
+        qp_sets = [x.strip() for x in request.form.getlist('qp_sets')]
+        qp_rates = [x.strip() for x in request.form.getlist('qp_rate')]
+        qp_amounts = [x.strip() for x in request.form.getlist('qp_amount')]
+        eval_rates = [x.strip() for x in request.form.getlist('eval_rate')]
+        eval_amounts = [x.strip() for x in request.form.getlist('eval_amount')]
+        row_totals = [x.strip() for x in request.form.getlist('row_total')]
+
+        if not paper_codes or any(not code for code in paper_codes):
+            flash("Please enter at least one valid paper code.", "danger")
+            return redirect(url_for('faculty.my_bill'))
+
+        # Recompute amounts server-side so tampered browser totals cannot be saved
+        allowed_qp = {0.0, 1000.0, 1200.0}
+        allowed_eval = {0.0, 15.0, 20.0}
+        clean_cand, clean_abs, clean_exam = [], [], []
+        clean_sets, clean_qp_r, clean_qp_a = [], [], []
+        clean_ev_r, clean_ev_a, clean_row_t = [], [], []
+        computed_grand = 0.0
+        for c_s, a_s, s_s, qr_s, er_s in zip(
+            no_of_candidates, no_of_absentees, qp_sets, qp_rates, eval_rates
+        ):
+            try:
+                cand = int(c_s)
+                abs_cnt = int(a_s)
+                sets = int(s_s)
+                q_rate = float(qr_s)
+                e_rate = float(er_s)
+            except ValueError:
+                flash("Invalid numeric values submitted in bill rows.", "danger")
+                return redirect(url_for('faculty.my_bill'))
+            if cand < 0 or abs_cnt < 0 or abs_cnt > cand or sets < 0:
+                flash("Invalid candidate, absentee, or QP set counts.", "danger")
+                return redirect(url_for('faculty.my_bill'))
+            if q_rate not in allowed_qp or e_rate not in allowed_eval:
+                flash("Invalid remuneration rate selected.", "danger")
+                return redirect(url_for('faculty.my_bill'))
+            exam_cnt = cand - abs_cnt
+            q_amt = round(sets * q_rate, 2)
+            e_amt = round(exam_cnt * e_rate, 2)
+            r_tot = round(q_amt + e_amt, 2)
+            computed_grand = round(computed_grand + r_tot, 2)
+            clean_cand.append(cand)
+            clean_abs.append(abs_cnt)
+            clean_exam.append(exam_cnt)
+            clean_sets.append(sets)
+            clean_qp_r.append(q_rate)
+            clean_qp_a.append(q_amt)
+            clean_ev_r.append(e_rate)
+            clean_ev_a.append(e_amt)
+            clean_row_t.append(r_tot)
+
+        bill_id = insert_into_bills_db(
+            faculty_id, month, year, programme, branch,
+            semester, subject, exam_name, computed_grand, amount_in_words,
+        )
+        
+        # as lastrowid helps to return the unique id of the last row that was inserted
+        
+        validation_2 = insert_into_bill_details_db(
+            bill_id, paper_codes, clean_cand, clean_abs, clean_exam,
+            clean_sets, clean_qp_r, clean_qp_a, clean_ev_r, clean_ev_a, clean_row_t,
+        )
+        if validation_2:
+            flash(f"Bill #{bill_id} submitted successfully! Total: ₹{computed_grand:,.2f}", "success")
+            return redirect(url_for('faculty.faculty_dashboard'))
+
+    return redirect(url_for('faculty.my_bill'))
+        
+        
+        
