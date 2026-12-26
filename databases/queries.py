@@ -28,7 +28,7 @@ def validate_faculty(username, password):
     try:
         with conn.cursor() as cursor:
             sql="""
-            SELECT id, username, password FROM FACULTY WHERE username=%s and password=%s;
+            SELECT id, username, password FROM faculty WHERE username=%s and password=%s;
             """
             cursor.execute(sql,(username,password))
             return cursor.fetchone()  # the single dictionary !!
@@ -58,7 +58,7 @@ def show_entire_faculty_table():
     try:
         with conn.cursor() as cursor:
             sql="""
-            SELECT * FROM FACULTY;
+            SELECT * FROM faculty;
             """
             cursor.execute(sql,)
             return cursor.fetchall()
@@ -69,7 +69,7 @@ def validate_admin_password(admin_username,password):
     conn = get_connection()
     try:
         with conn.cursor() as cursor:
-            sql=""" SELECT username,password FROM ADMIN WHERE username=%s and password=%s; """
+            sql=""" SELECT username,password FROM admin WHERE username=%s and password=%s; """
             cursor.execute(sql,(admin_username,password))
             return cursor.fetchone()
     finally:
@@ -80,7 +80,7 @@ def update_admin_pass(new_pass_2,username):
     conn=get_connection()
     try:
         with conn.cursor() as cursor:
-            sql=""" UPDATE ADMIN SET password=%s WHERE username=%s; """
+            sql=""" UPDATE admin SET password=%s WHERE username=%s; """
             cursor.execute(sql,(new_pass_2,username))
             conn.commit()
             return cursor.rowcount
@@ -92,7 +92,7 @@ def show_admin_list_fnc():
     try:
         with conn.cursor() as cursor:
             sql="""
-                SELECT * FROM ADMIN; 
+                SELECT * FROM admin; 
                 """
             cursor.execute(sql,)
             return cursor.fetchall()
@@ -123,7 +123,7 @@ def update_faculty_username(faculty_id, new_username):
     try:
         with conn.cursor() as cursor:
             sql="""  
-                UPDATE FACULTY SET username=%s WHERE id=%s 
+                UPDATE faculty SET username=%s WHERE id=%s 
             """
             cursor.execute(sql,(new_username,faculty_id))
             conn.commit()
@@ -137,7 +137,7 @@ def validate_faculty_prev_pass(faculty_id,prev_pass):
     conn=get_connection()
     try:
         with conn.cursor() as cursor:
-            sql = """ SELECT * FROM FACULTY WHERE id=%s and password=%s; """
+            sql = """ SELECT * FROM faculty WHERE id=%s and password=%s; """
             cursor.execute(sql,(faculty_id,prev_pass))
             return cursor.fetchone()  # will return the Single dictionary
     finally:
@@ -148,7 +148,7 @@ def set_new_faculty_pass__(faculty_id, new_pass):
     conn=get_connection()
     try:
         with conn.cursor() as cursor:
-            sql = """ UPDATE FACULTY SET password=%s WHERE id=%s; """
+            sql = """ UPDATE faculty SET password=%s WHERE id=%s; """
             cursor.execute(sql,(new_pass,faculty_id))
             conn.commit()
             return cursor.rowcount  # rowcount returns 0 if nothing has been updated 
@@ -163,7 +163,7 @@ def check_faculty_id(faculty_id):
     conn=get_connection()
     try:
         with conn.cursor() as cursor:
-            sql = """  SELECT * FROM FACULTY WHERE id=%s; """
+            sql = """  SELECT * FROM faculty WHERE id=%s; """
             cursor.execute(sql,(faculty_id,))
             return cursor.fetchone()  # will return in Single dictionary format , I already know this !! 
             '''
@@ -185,7 +185,7 @@ def update_faculty_details(faculty_username,faculty_name,faculty_designation,fac
     
     try:
         with conn.cursor() as cursor:
-            sql=""" UPDATE FACULTY SET username=%s, name=%s, designation=%s, mobile_no=%s, email_id=%s, address=%s, enrollment_no=%s WHERE id=%s """
+            sql=""" UPDATE faculty SET username=%s, name=%s, designation=%s, mobile_no=%s, email_id=%s, address=%s, enrollment_no=%s WHERE id=%s """
             cursor.execute(sql,(faculty_username,faculty_name,faculty_designation,faculty_mobileNo,faculty_email,faculty_address,faculty_enrollmentNo,faculty_id))
             conn.commit()
             return cursor.rowcount
@@ -199,8 +199,8 @@ def get_faculty_details(faculty_id):
     conn=get_connection()
     try:
         with conn.cursor() as cursor:
-            sql=""" SELECT username, name,designation, mobile_no,email_id,address,enrollment_no from FACULTY WHERE id=%s ; """
-            cursor.execute(sql,(faculty_id))
+            sql=""" SELECT username, name,designation, mobile_no,email_id,address,enrollment_no from faculty WHERE id=%s ; """
+            cursor.execute(sql,(faculty_id,))
             return cursor.fetchone() # will return a SINGLE Dictionaries
     finally:
         conn.close()
@@ -211,7 +211,7 @@ def fetch_bank_details(id):
     try:
         with conn.cursor() as cursor:
             sql=""" SELECT * from bank_details where faculty_id=%s; """
-            cursor.execute(sql,(id))
+            cursor.execute(sql,(id,))
             return cursor.fetchone()  # return the SINGLE list of Dictionary
     finally:
         conn.close()

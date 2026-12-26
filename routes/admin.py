@@ -1,7 +1,7 @@
-from flask import Blueprint, render_template, request, get_flashed_messages, send_file
+from flask import Blueprint, render_template, request, get_flashed_messages, send_file, current_app, flash, redirect, session, url_for
 from functools import wraps
+import pymysql
 from databases.queries import validate_admin
-from flask import flash, redirect, session,flash,url_for
 from databases.queries import insert_faculty
 from databases.queries import show_entire_faculty_table
 from databases.queries import validate_admin_password as verify_admin_credentials
@@ -42,7 +42,11 @@ def admin_login():
         if not username or not password:
             return render_template('login.html', error_message="Please enter both username and password.", login_message=login_message)
         
-        validate_admin_result = validate_admin(username,password)
+        try:
+            validate_admin_result = validate_admin(username,password)
+        except Exception:
+            current_app.logger.exception("Admin login database error")
+            return render_template('login.html', error_message="Database error occurred while logging in. Please try again.", login_message=login_message)
         
         if validate_admin_result:  # which means something has come up 
             session['admin_id']= validate_admin_result['id']
@@ -80,15 +84,29 @@ def register_faculty():
     
     if request.method=="POST":
         faculty_username = (request.form.get('faculty_username') or '').strip()
-        faculty_name=request.form.get('faculty_name')
+        faculty_name = (request.form.get('faculty_name') or '').strip()
         enrollment_no = (request.form.get('enrollment_no') or '').strip()
-        designation = request.form.get('designation')
-        faculty_no = request.form.get('faculty_no')
-        faculty_email = request.form.get('faculty_email')
-        faculty_address = request.form.get('faculty_address')
+        designation = (request.form.get('designation') or '').strip()
+        faculty_no = (request.form.get('faculty_no') or '').strip()
+        faculty_email = (request.form.get('faculty_email') or '').strip()
+        faculty_address = (request.form.get('faculty_address') or '').strip()
 
-        if not faculty_username:
-            return render_template('admin_dashboard.html', message=message, error="Please enter a faculty username.")
+        if not all([faculty_username, faculty_name, enrollment_no, designation, faculty_no, faculty_email]):
+            return render_template('admin_dashboard.html', message=message, error="Please fill in all required faculty fields.")
+
+        if not faculty_no.isdigit() or len(faculty_no) != 10:
+            return render_template('admin_dashboard.html', message=message, error="Mobile number must be exactly 10 digits.")
+
+        for label, value, limit in (
+            ("Faculty username", faculty_username, 50),
+            ("Faculty name", faculty_name, 50),
+            ("Enrollment number", enrollment_no, 50),
+            ("Designation", designation, 50),
+            ("Email ID", faculty_email, 50),
+            ("Address", faculty_address, 50),
+        ):
+            if len(value) > limit:
+                return render_template('admin_dashboard.html', message=message, error=f"{label} must be {limit} characters or fewer.")
 
         digits = "".join(ch for ch in enrollment_no if ch.isdigit())[:4]
         if len(digits) < 4:
@@ -96,13 +114,25 @@ def register_faculty():
 
         # Default password = SDSF@ + first 4 digits of enrollment number
         faculty_password = "SDSF@" + digits
-        print(faculty_password)
-        
-        faculty_insertion = insert_faculty(faculty_username,faculty_password,faculty_name,designation,faculty_no,faculty_email,faculty_address,enrollment_no)
-        
+
+        try:
+            faculty_insertion = insert_faculty(faculty_username,faculty_password,faculty_name,designation,faculty_no,faculty_email,faculty_address,enrollment_no)
+        except pymysql.err.IntegrityError as exc:
+            if exc.args and exc.args[0] == 1062:
+                return render_template('admin_dashboard.html', message=message, error=f"Username '{faculty_username}' already exists. Please choose a different username.")
+            current_app.logger.exception("Integrity error registering faculty")
+            return render_template('admin_dashboard.html', message=message, error="Could not register faculty due to invalid or duplicate data.")
+        except pymysql.err.DataError:
+            current_app.logger.exception("Data error registering faculty")
+            return render_template('admin_dashboard.html', message=message, error="One or more fields are too long or have an invalid format.")
+        except Exception:
+            current_app.logger.exception("Unexpected error registering faculty")
+            return render_template('admin_dashboard.html', message=message, error="Database error while registering faculty. Please try again.")
+
         if faculty_insertion:  # which means something has come up , a single dictionary has come up having key, value pairs
             flash(f"Faculty Registered Succesffuly with the credentials: Name: {faculty_name},\n Enrollment No: {enrollment_no},\n Designation:{designation}, \n Mobile No: {faculty_no}, \n Email: {faculty_email} \n, Address: {faculty_address} \n, Username: {faculty_username} and Auto-Generated Password: {faculty_password}", "success")
             return redirect(url_for('admin.admin_dashboard'))
+        return render_template('admin_dashboard.html', message=message, error="Could not register faculty. Please try again.")
             
     return render_template('admin_dashboard.html', message=message)
 
@@ -149,7 +179,15 @@ def validate_admin_password():
             )
 
         # Call aliased DB query (avoids shadowing this route function)
-        check_pass = verify_admin_credentials(admin_username, password)
+        try:
+            check_pass = verify_admin_credentials(admin_username, password)
+        except Exception:
+            current_app.logger.exception("Admin password verification DB error")
+            return render_template(
+                "update_password.html",
+                msg=msg,
+                error="Database error while verifying password. Please try again.",
+            )
         if check_pass:
             session['old_pass_verified'] = True
             session['reset_admin_username'] = admin_username
@@ -191,8 +229,23 @@ def pass_reset_admin():
                 error="New password and confirm password do not match.",
             )
 
+        if len(new_pass) > 50:
+            return render_template(
+                "update_password.html",
+                msg=msg,
+                error="New password must be 50 characters or fewer.",
+            )
+
         username = session.get('reset_admin_username')
-        update_admin_password_db(new_pass_2, username)
+        try:
+            update_admin_password_db(new_pass_2, username)
+        except Exception:
+            current_app.logger.exception("Admin password update DB error")
+            return render_template(
+                "update_password.html",
+                msg=msg,
+                error="Database error while updating password. Please try again.",
+            )
 
         session.pop('old_pass_verified', None)
         session.pop('reset_admin_username', None)
@@ -216,13 +269,19 @@ def calling_update_faculty():
     msg = "show form 1"
     
     if request.method == "POST":
-        faculty_id = request.form.get('faculty_id').strip()
-        
+        faculty_id = (request.form.get('faculty_id') or '').strip()
+
         if not faculty_id:
-            return render_template('update_faculty_details.html', error="Need to fill all the fields", msg=msg)
-        
-        # otherwise which means the user has filled the field 
-        validation_1= check_faculty_id(faculty_id)  # will recieve that bomblastic dictionary actually lol !! 
+            return render_template('update_faculty_details.html', error="Please enter a Faculty ID.", msg=msg)
+
+        if not faculty_id.isdigit():
+            return render_template('update_faculty_details.html', error="Faculty ID must be a valid number.", msg=msg)
+
+        try:
+            validation_1 = check_faculty_id(int(faculty_id))
+        except Exception:
+            current_app.logger.exception("Error fetching faculty by ID")
+            return render_template('update_faculty_details.html', error="Database error while searching for faculty. Please try again.", msg=msg) 
         # now we will extract all the things from validation_1
         
         # example on how can I fetch it #
@@ -274,25 +333,75 @@ def calling_update_faculty():
 @login_required
 def save_faculty_details():
     if request.method=="POST":
-        faculty_id = request.form.get('faculty_id').strip()
-        faculty_username = request.form.get('username').strip()
-        faculty_name = request.form.get('name').strip()
-        faculty_designation = request.form.get('designation').strip()
-        faculty_mobileNo = request.form.get('mobile_no').strip()
-        faculty_email = request.form.get('email').strip()
-        faculty_address = request.form.get('address').strip()
-        faculty_enrollmentNo = request.form.get('enrollment_no').strip()
-        
-        validation_2 = update_faculty_details(faculty_username,faculty_name,faculty_designation,faculty_mobileNo,faculty_email,faculty_address,faculty_enrollmentNo,faculty_id)
-            
+        faculty_id = (request.form.get('faculty_id') or '').strip()
+        faculty_username = (request.form.get('username') or '').strip()
+        faculty_name = (request.form.get('name') or '').strip()
+        faculty_designation = (request.form.get('designation') or '').strip()
+        faculty_mobileNo = (request.form.get('mobile_no') or '').strip()
+        faculty_email = (request.form.get('email') or '').strip()
+        faculty_address = (request.form.get('address') or '').strip()
+        faculty_enrollmentNo = (request.form.get('enrollment_no') or '').strip()
+
+        form_ctx = dict(
+            msg2="show form 2",
+            faculty_id=faculty_id,
+            faculty_username=faculty_username,
+            faculty_name=faculty_name,
+            faculty_designation=faculty_designation,
+            faculty_mobileNo=faculty_mobileNo,
+            faculty_email=faculty_email,
+            faculty_address=faculty_address,
+            faculty_enrollmentNo=faculty_enrollmentNo,
+        )
+
+        if not faculty_id or not faculty_id.isdigit():
+            return render_template('update_faculty_details.html', error="Invalid Faculty ID.", msg="show form 1")
+
+        if not all([faculty_username, faculty_name, faculty_designation, faculty_mobileNo, faculty_email]):
+            return render_template('update_faculty_details.html', error="Please fill in all required faculty fields.", **form_ctx)
+
+        if not faculty_mobileNo.isdigit() or len(faculty_mobileNo) > 15:
+            return render_template('update_faculty_details.html', error="Mobile number must contain digits only (up to 15 digits).", **form_ctx)
+
+        for label, value, limit in (
+            ("Faculty username", faculty_username, 50),
+            ("Faculty name", faculty_name, 50),
+            ("Enrollment number", faculty_enrollmentNo, 50),
+            ("Designation", faculty_designation, 50),
+            ("Email ID", faculty_email, 50),
+            ("Address", faculty_address, 50),
+        ):
+            if len(value) > limit:
+                return render_template('update_faculty_details.html', error=f"{label} must be {limit} characters or fewer.", **form_ctx)
+
+        try:
+            validation_2 = update_faculty_details(
+                faculty_username,faculty_name,faculty_designation,faculty_mobileNo,
+                faculty_email,faculty_address,faculty_enrollmentNo,int(faculty_id)
+            )
+        except pymysql.err.IntegrityError as exc:
+            if exc.args and exc.args[0] == 1062:
+                return render_template('update_faculty_details.html', error=f"Username '{faculty_username}' is already used by another faculty member.", **form_ctx)
+            current_app.logger.exception("Integrity error updating faculty")
+            return render_template('update_faculty_details.html', error="Could not update faculty details due to duplicate or invalid data.", **form_ctx)
+        except pymysql.err.DataError:
+            current_app.logger.exception("Data error updating faculty")
+            return render_template('update_faculty_details.html', error="One or more fields are too long or have an invalid format.", **form_ctx)
+        except Exception:
+            current_app.logger.exception("Unexpected error updating faculty")
+            return render_template('update_faculty_details.html', error="Database error while updating faculty details. Please try again.", **form_ctx)
+
         if validation_2 == 0:
-            return render_template('update_faculty_details.html',error="Coudn't update the Details try once more ")
-        
+            if not check_faculty_id(int(faculty_id)):
+                return render_template('update_faculty_details.html', error="No such Faculty with this ID exists.", msg="show form 1")
+            flash("No changes were detected in the faculty record.", "success")
+            return redirect(url_for('admin.admin_dashboard'))
+
         #otherwise it means all is good and it has been updated 
         flash("The Faculty Credentials were updated successfully!!","success")
         return redirect(url_for('admin.admin_dashboard'))
-            
-    return render_template('update_faculty_details.html')
+
+    return redirect(url_for('admin.calling_update_faculty'))
 
 
 @admin_bp.route('/see_bills')

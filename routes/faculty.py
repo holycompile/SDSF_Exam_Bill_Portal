@@ -1,5 +1,6 @@
-from flask import Blueprint, render_template, request, session, redirect, flash, url_for, get_flashed_messages, send_file
+from flask import Blueprint, render_template, request, session, redirect, flash, url_for, get_flashed_messages, send_file, current_app
 from functools import wraps
+import pymysql
 from databases.queries import validate_faculty
 from databases.queries import update_faculty_username
 from databases.queries import validate_faculty_prev_pass
@@ -34,23 +35,30 @@ def faculty_login():
     login_message="faculty_login_message"
     
     if request.method=="POST":
-        username=request.form.get('username')
-        password=request.form.get('password')
-        
-        faculty_verify = validate_faculty(username,password)   # Receives the single long dictionary !! 
-        
+        username = (request.form.get('username') or '').strip()
+        password = (request.form.get('password') or '').strip()
+
+        if not username or not password:
+            return render_template('login.html', error_message="Please enter both username and password.", login_message=login_message)
+
+        try:
+            faculty_verify = validate_faculty(username,password)   # Receives the single long dictionary !! 
+        except Exception:
+            current_app.logger.exception("Faculty login database error")
+            return render_template('login.html', error_message="Database error occurred while logging in. Please try again.", login_message=login_message)
+
         if faculty_verify:
-            
+
             # creating the various sessions 
-            
+
             session['faculty_id']=faculty_verify['id']
             session['faculty_username']=faculty_verify['username']
             flash("Login successful")
             return redirect(url_for('faculty.faculty_dashboard'))
-        
+
         else:
             error_msg="Invalid Faculty username / password"
-            return render_template('login.html', error_msg=error_msg)
+            return render_template('login.html', error_msg=error_msg, login_message=login_message)
     return render_template('login.html', login_message=login_message)
 
 @faculty_bp.route('/dashboard')
@@ -76,25 +84,40 @@ def faculty_logout():
 @faculty_bp.route('/change_username', methods=["POST","GET"])
 @login_required
 def change_faculty_username():
-    faculty_username= session.get('faculty_username').strip()
+    faculty_username = (session.get('faculty_username') or '').strip()
     faculty_id = session.get('faculty_id')
-    
+
     if request.method=="POST":
-        current_username=request.form.get('current_username').strip()
-        new_username = request.form.get('new_username').strip()
-        
+        current_username = (request.form.get('current_username') or '').strip()
+        new_username = (request.form.get('new_username') or '').strip()
+
+        if not current_username or not new_username:
+            return render_template("/faculty_templates/change_username_form.html", error="Please fill in both username fields.")
+
+        if len(new_username) > 50:
+            return render_template("/faculty_templates/change_username_form.html", error="New username must be 50 characters or fewer.")
+
         if current_username!=faculty_username:
            return render_template("/faculty_templates/change_username_form.html", error="Current username does not match the logged in session")
-       
+
         if current_username==new_username:
             return render_template("/faculty_templates/change_username_form.html", error="Username repeated , make some other username")
-       
-        else: # which means all is fine 
+
+        try:
             update_faculty_username(faculty_id, new_username)
-            session['faculty_username'] = new_username
-            flash("Username updated successfully!", "success")
-            return redirect(url_for('faculty.faculty_dashboard'))
-            
+        except pymysql.err.IntegrityError as exc:
+            if exc.args and exc.args[0] == 1062:
+                return render_template("/faculty_templates/change_username_form.html", error=f"Username '{new_username}' is already taken. Please choose another.")
+            current_app.logger.exception("Integrity error updating faculty username")
+            return render_template("/faculty_templates/change_username_form.html", error="Could not update username due to duplicate or invalid data.")
+        except Exception:
+            current_app.logger.exception("Database error updating faculty username")
+            return render_template("/faculty_templates/change_username_form.html", error="Database error while updating username. Please try again.")
+
+        session['faculty_username'] = new_username
+        flash("Username updated successfully!", "success")
+        return redirect(url_for('faculty.faculty_dashboard'))
+
     return render_template("/faculty_templates/change_username_form.html")
 
 
@@ -102,33 +125,32 @@ def change_faculty_username():
 @login_required
 def change_faculty_password():
     faculty_id = session.get('faculty_id')
-    faculty_username = session.get('faculty_username')
-    
-    # now we have the current faculty user here 
-    
+    faculty_username = (session.get('faculty_username') or '').strip()
+
     if request.method == "POST":
-        f_username=request.form.get('username').strip()
-        prev_pass = request.form.get('prev_pass').strip()
-        
-        if f_username != faculty_username:
-            return render_template('/faculty_templates/change_password_form.html', error = "Current username did not Match the given Username, Enter a Valid Username")
+        f_username = (request.form.get('username') or '').strip()
+        prev_pass = (request.form.get('prev_pass') or '').strip()
+
         if not f_username or not prev_pass:
             return render_template('/faculty_templates/change_password_form.html', error="All fields required")
-        
-        # now we shall validate 1st the prev_pass entered by him
-        validation = validate_faculty_prev_pass(faculty_id,prev_pass)
-        
-        if  not validation:  # which means nothing has come up 
+        if f_username != faculty_username:
+            return render_template('/faculty_templates/change_password_form.html', error = "Current username did not Match the given Username, Enter a Valid Username")
+
+        try:
+            validation = validate_faculty_prev_pass(faculty_id,prev_pass)
+        except Exception:
+            current_app.logger.exception("Database error validating faculty password")
+            return render_template('/faculty_templates/change_password_form.html', error="Database error while verifying password. Please try again.")
+
+        if not validation:  # which means nothing has come up 
             return render_template("/faculty_templates/change_password_form.html", error="Previous Password did not match at all")
-        
+
         # which means its success
         # Unlock Step 2 in session
-        session['faculty_old_pass_verified'] = True  # <----- Very Important we are making a mark
-        # we are assigning a session here very important 
-        # so that then only it will open form 2 
+        session['faculty_old_pass_verified'] = True
         flash("Credentials matched successful, Now state your current password change", "success")
         return redirect(url_for('faculty.set_new_faculty_pass'))
-    
+
     return render_template('/faculty_templates/change_password_form.html')
 
 
@@ -138,49 +160,35 @@ def change_faculty_password():
 def set_new_faculty_pass():
     flash_msgs = get_flashed_messages(with_categories=True , category_filter="success")
     faculty_id = session.get('faculty_id')
-    
+
     # get the main mark that we made in From 1
     faculty_old_pass_verified = session.get('faculty_old_pass_verified')
-    
+
     if faculty_old_pass_verified != True:
        flash("Please verify your current password first.", "danger")
        return redirect(url_for('faculty.change_faculty_password')) 
-    
+
     if request.method=="POST":
-        new_pass=request.form.get('new_pass')
-        conf_pass = request.form.get('conf_pass')
-        
+        new_pass = (request.form.get('new_pass') or '').strip()
+        conf_pass = (request.form.get('conf_pass') or '').strip()
+
         if not new_pass or not conf_pass:
             return render_template('/faculty_templates/set_new_pass_form.html',error="Form fillip incomplete")
+        if len(new_pass) > 50:
+            return render_template('/faculty_templates/set_new_pass_form.html', error="New password must be 50 characters or fewer.")
         if new_pass!=conf_pass:
             return render_template('/faculty_templates/set_new_pass_form.html', error="confirm Password did not match the new set password")
-        # otherwise it means all fine 
-        validation = set_new_faculty_pass__(faculty_id, new_pass)
-        
-        if validation == 0 : # as rowcount returns 0 is nothing was updated 
-            return render_template('/faculty_templates/set_new_pass_form.html',error="database error count update the password")
-        
-        #otherwise all is well and its good 
-        
+
+        try:
+            set_new_faculty_pass__(faculty_id, new_pass)
+        except Exception:
+            current_app.logger.exception("Database error updating faculty password")
+            return render_template('/faculty_templates/set_new_pass_form.html', error="Database error while updating password. Please try again.")
+
+        session.pop('faculty_old_pass_verified', None)
         flash("Password updated successfuly!!", "success")
         return redirect(url_for('faculty.faculty_dashboard'))
     return render_template('/faculty_templates/set_new_pass_form.html', flash_msgs=flash_msgs)
-
-    msg1="show_form_1"
-    faculty_id=session.get('faculty_id')
-    list = get_faculty_details(faculty_id)
-    '''
-    name = detail_list['name']
-    designation = detail_list['designation']
-    mobile_no = detail_list['mobile_no']
-    email_id = detail_list['email_id']
-    address = detail_list['address']
-    print("Details ----->>>> ",name,designation,mobile_no,email_id,address)
-    '''
-    if request.method =="POST":
-        ac_no = request.form.get('ac_no').strip()
-        ifsc = request.form.get('ifsc').strip()
-        bank
 @faculty_bp.route('/update_bank_details')
 @login_required
 def update_bank_details():
@@ -209,17 +217,41 @@ def showing_bank_details_form():
 @login_required
 def insert_bank_details():
     faculty_id = session.get('faculty_id')
+    key_opt = session.get('button_KEY') or "Show update button"
     if request.method=="POST":
-        acno = request.form.get('acno', '').strip()
-        ifsc = request.form.get('ifsc', '').strip()
-        bank_name = request.form.get('bank_name', '').strip()
-        pan = request.form.get('pan', '').strip()
-        validation = insert_bank_details_db(faculty_id,acno,ifsc,bank_name,pan)
-        if not validation:
-            return render_template('faculty_templates/bank_details_form.html', error="Coudnt insert into database")
-        flash("Bank Details was updated Successfully!! ","success")
+        acno = (request.form.get('acno') or '').strip()
+        ifsc = (request.form.get('ifsc') or '').strip()
+        bank_name = (request.form.get('bank_name') or '').strip()
+        pan = (request.form.get('pan') or '').strip()
+        submitted = {"ac_no": acno, "ifsc": ifsc, "bank_name": bank_name, "pan": pan}
+
+        if not all([acno, ifsc, bank_name, pan]):
+            return render_template('faculty_templates/bank_details_form.html', bank_data=submitted, KEY_optimizer=key_opt, error="Please fill in all bank details fields.")
+
+        for label, value, limit in (
+            ("Bank A/C No", acno, 60),
+            ("IFSC Code", ifsc, 60),
+            ("Bank Name", bank_name, 50),
+            ("PAN No", pan, 50),
+        ):
+            if len(value) > limit:
+                return render_template('faculty_templates/bank_details_form.html', bank_data=submitted, KEY_optimizer=key_opt, error=f"{label} must be {limit} characters or fewer.")
+
+        try:
+            validation = insert_bank_details_db(faculty_id,acno,ifsc,bank_name,pan)
+        except pymysql.err.DataError:
+            current_app.logger.exception("Data error saving bank details")
+            return render_template('faculty_templates/bank_details_form.html', bank_data=submitted, KEY_optimizer=key_opt, error="One or more bank detail fields are too long or invalid.")
+        except Exception:
+            current_app.logger.exception("Database error saving bank details")
+            return render_template('faculty_templates/bank_details_form.html', bank_data=submitted, KEY_optimizer=key_opt, error="Database error while saving bank details. Please try again.")
+
+        if validation == 0:
+            flash("Bank Details are already up to date (no changes detected).", "success")
+        else:
+            flash("Bank Details was updated Successfully!! ","success")
         return redirect(url_for('faculty.faculty_dashboard'))
-    return render_template('faculty_templates/bank_details_form.html')
+    return redirect(url_for('faculty.update_bank_details'))
 
 
 @faculty_bp.route('/my_bill')
@@ -297,8 +329,37 @@ def my_bill_insertion():
                 has_empty_code = True
                 break
 
+        for label, value, limit in (
+            ("Month", month, 50),
+            ("Year", year, 50),
+            ("Programme", programme, 100),
+            ("Branch", branch, 100),
+            ("Semester", semester, 20),
+            ("Subject", subject, 100),
+            ("Examination name", exam_name, 150),
+            ("Amount in words", amount_in_words, 300),
+        ):
+            if len(value) > limit:
+                flash(f"{label} must be {limit} characters or fewer.", "danger")
+                return redirect(url_for('faculty.my_bill'))
+
         if not paper_codes or has_empty_code:
             flash("Please enter at least one valid paper code.", "danger")
+            return redirect(url_for('faculty.my_bill'))
+
+        if any(len(code) > 50 for code in paper_codes):
+            flash("Each paper code must be 50 characters or fewer.", "danger")
+            return redirect(url_for('faculty.my_bill'))
+
+        row_count = len(paper_codes)
+        if not (
+            len(no_of_candidates) == row_count
+            and len(no_of_absentees) == row_count
+            and len(qp_sets) == row_count
+            and len(qp_rates) == row_count
+            and len(eval_rates) == row_count
+        ):
+            flash("Bill row fields are incomplete or mismatched. Please try again.", "danger")
             return redirect(url_for('faculty.my_bill'))
 
         # Recompute amounts server-side so tampered browser totals cannot be saved
@@ -341,20 +402,29 @@ def my_bill_insertion():
             clean_ev_a.append(e_amt)
             clean_row_t.append(r_tot)
 
-        bill_id = insert_into_bills_db(
-            faculty_id, month, year, programme, branch,
-            semester, subject, exam_name, computed_grand, amount_in_words,
-        )
-        session['bill_id']=bill_id
-        # as lastrowid helps to return the unique id of the last row that was inserted
-        
-        validation_2 = insert_into_bill_details_db(
-            bill_id, paper_codes, clean_cand, clean_abs, clean_exam,
-            clean_sets, clean_qp_r, clean_qp_a, clean_ev_r, clean_ev_a, clean_row_t,
-        )
+        if computed_grand > 99999999.99:
+            flash("Grand total exceeds the maximum allowed amount.", "danger")
+            return redirect(url_for('faculty.my_bill'))
+
+        try:
+            bill_id = insert_into_bills_db(
+                faculty_id, month, year, programme, branch,
+                semester, subject, exam_name, computed_grand, amount_in_words,
+            )
+            session['bill_id']=bill_id
+            validation_2 = insert_into_bill_details_db(
+                bill_id, paper_codes, clean_cand, clean_abs, clean_exam,
+                clean_sets, clean_qp_r, clean_qp_a, clean_ev_r, clean_ev_a, clean_row_t,
+            )
+        except Exception:
+            current_app.logger.exception("Database error saving submitted bill")
+            flash("Database error while saving your bill. Please try again.", "danger")
+            return redirect(url_for('faculty.my_bill'))
+
         if validation_2:
             flash(f"Bill #{bill_id} submitted successfully! Total: ₹{computed_grand:,.2f}", "success")
             return redirect(url_for('faculty.show_my_bill', bill_id=bill_id))
+        flash("Could not save bill row details. Please try again.", "danger")
 
     return redirect(url_for('faculty.my_bill'))
 
